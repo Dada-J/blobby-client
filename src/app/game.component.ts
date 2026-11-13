@@ -344,6 +344,11 @@ export class GameComponent implements OnInit, OnDestroy {
     function preload(this: Phaser.Scene): void {
       mapData.tilesets.forEach((tileset, index) => {
         this.load.image(`tileset_image_${index}`, tileset.image);
+
+        this.load.spritesheet('monster', 'assets/crab.png', {
+          frameWidth: 32,
+          frameHeight: 32
+        });
       });
       this.load.tilemapTiledJSON('map', mapData);
     }
@@ -392,13 +397,14 @@ export class GameComponent implements OnInit, OnDestroy {
       });
 
       monsters.forEach((monster) => {
-        playerMarkers.fillStyle(0x800080, 1);
-        playerMarkers.fillRect(
-          monster.position.x * mapData.tilewidth,
-          monster.position.y * mapData.tileheight,
-          mapData.tilewidth,
-          mapData.tileheight
+        
+        const monsterSprite = this.add.sprite(
+          monster.position.x * mapData.tilewidth, 
+          monster.position.y * mapData.tileheight, 
+          'monster', 
+          0
         );
+        monsterSprite.setOrigin(0, 0);
       });
 
       this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
