@@ -5,6 +5,25 @@ interface WorldMetadata {
   worldName: string;
   worldBasePath: string;
   worldFileName: string;
+  players?: WorldPlayer[];
+  monsters?: WorldMonster[];
+}
+
+interface WorldPlayer {
+  isCurrentPlayer: boolean;
+  name: string;
+  position: Position;
+}
+
+interface Position {
+  x: number;
+  y: number;
+}
+
+interface WorldMonster {
+  currentHp: number;
+  name: string;
+  position: Position;
 }
 
 interface TiledMapData {
@@ -38,6 +57,9 @@ type ResolvedTiledMapData = Omit<TiledMapData, 'tilesets'> & { tilesets: Resolve
   template: `
     <div class="game-container">
       <p role="status">{{ loadingMessage() }}</p>
+      @if (movementMessage(); as message) {
+        <p role="status">{{ message }}</p>
+      }
       @if (errorMessage(); as error) {
         <p role="alert">{{ error }}</p>
       }
@@ -64,6 +86,7 @@ export class GameComponent implements OnInit, OnDestroy {
   private game!: Phaser.Game;
   private destroyed = false;
   protected readonly loadingMessage = signal('Chargement du monde...');
+  protected readonly movementMessage = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -101,7 +124,7 @@ export class GameComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.createGame(resolvedMapData);
+      this.createGame(resolvedMapData, data.players ?? [], data.monsters ?? []);
       this.loadingMessage.set(`Monde ${data.worldName}`);
     } catch (error) {
       if (!this.destroyed) {
@@ -122,7 +145,78 @@ export class GameComponent implements OnInit, OnDestroy {
       && value.worldBasePath.length > 0
       && 'worldFileName' in value
       && typeof value.worldFileName === 'string'
-      && value.worldFileName.length > 0;
+      && value.worldFileName.length > 0
+      && (!('players' in value) || (
+        Array.isArray(value.players)
+        && value.players.every((player: unknown) =>
+          typeof player === 'object'
+          && player !== null
+          && 'isCurrentPlayer' in player
+          && typeof player.isCurrentPlayer === 'boolean'
+          && 'name' in player
+          && typeof player.name === 'string'
+          && 'position' in player
+          && typeof player.position === 'object'
+          && player.position !== null
+          && 'x' in player.position
+          && typeof player.position.x === 'number'
+          && Number.isFinite(player.position.x)
+          && 'y' in player.position
+          && typeof player.position.y === 'number'
+          && Number.isFinite(player.position.y))
+      ))
+      && (!('monsters' in value) || (
+        Array.isArray(value.monsters)
+        && value.monsters.every((monster: unknown) =>
+          typeof monster === 'object'
+          && monster !== null
+          && 'currentHp' in monster
+          && typeof monster.currentHp === 'number'
+          && Number.isFinite(monster.currentHp)
+          && 'name' in monster
+          && typeof monster.name === 'string'
+          && 'position' in monster
+          && typeof monster.position === 'object'
+          && monster.position !== null
+          && 'x' in monster.position
+          && typeof monster.position.x === 'number'
+          && Number.isFinite(monster.position.x)
+          && 'y' in monster.position
+          && typeof monster.position.y === 'number'
+          && Number.isFinite(monster.position.y))
+      ));
+  }
+
+  private async movePlayer(x: number, y: number): Promise<Position> {
+    const response = await fetch('http://localhost:8080/move', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ x, y })
+    });
+
+    if (!response.ok) {
+      throw new Error(`L'API de déplacement a répondu avec le statut ${response.status}.`);
+    }
+
+    const position: unknown = await response.json();
+    if (!this.isPosition(position)) {
+      throw new Error("La réponse de l'API de déplacement ne contient pas une position valide.");
+    }
+
+    return position;
+  }
+
+  private isPosition(value: unknown): value is Position {
+    return typeof value === 'object'
+      && value !== null
+      && 'x' in value
+      && typeof value.x === 'number'
+      && Number.isFinite(value.x)
+      && 'y' in value
+      && typeof value.y === 'number'
+      && Number.isFinite(value.y);
   }
 
   private isTiledMapData(value: unknown): value is TiledMapData {
@@ -213,7 +307,11 @@ export class GameComponent implements OnInit, OnDestroy {
       && value.image.length > 0;
   }
 
-  private createGame(mapData: ResolvedTiledMapData): void {
+  private createGame(
+    mapData: ResolvedTiledMapData,
+    players: WorldPlayer[],
+    monsters: WorldMonster[]
+  ): void {
     if (mapData.tilesets.length === 0) {
       throw new Error('La carte Tiled ne contient aucun tileset avec une image.');
     }
@@ -226,6 +324,7 @@ export class GameComponent implements OnInit, OnDestroy {
       name: tileset.name,
       imageKey: `tileset_image_${index}`
     }));
+    const component = this;
 
     const config: Phaser.Types.Core.GameConfig = {
       type: Phaser.AUTO,
@@ -269,6 +368,77 @@ export class GameComponent implements OnInit, OnDestroy {
           layer.setVisible(layerData.visible ?? true);
           layer.setAlpha(layerData.opacity ?? 1);
         });
+
+      const playerMarkers = this.add.graphics();
+      let currentPlayerMarker: Phaser.GameObjects.Rectangle | undefined;
+      players.forEach((player) => {
+        if (player.isCurrentPlayer) {
+          currentPlayerMarker = this.add.rectangle(
+            (player.position.x + 0.5) * mapData.tilewidth,
+            (player.position.y + 0.5) * mapData.tileheight,
+            mapData.tilewidth,
+            mapData.tileheight,
+            0xffffff
+          ).setDepth(1);
+        } else {
+          playerMarkers.fillStyle(0x000000, 1);
+          playerMarkers.fillRect(
+            player.position.x * mapData.tilewidth,
+            player.position.y * mapData.tileheight,
+            mapData.tilewidth,
+            mapData.tileheight
+          );
+        }
+      });
+
+      monsters.forEach((monster) => {
+        playerMarkers.fillStyle(0x800080, 1);
+        playerMarkers.fillRect(
+          monster.position.x * mapData.tilewidth,
+          monster.position.y * mapData.tileheight,
+          mapData.tilewidth,
+          mapData.tileheight
+        );
+      });
+
+      this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+        const x = Math.floor(pointer.worldX / mapData.tilewidth);
+        const y = Math.floor(pointer.worldY / mapData.tileheight);
+        if (x < 0 || y < 0 || x >= mapData.width || y >= mapData.height) {
+          return;
+        }
+
+        void component.movePlayer(x, y).then((position) => {
+          if (component.destroyed) {
+            return;
+          }
+          if (position.x < 0 || position.y < 0 || position.x >= mapData.width || position.y >= mapData.height) {
+            throw new Error(`La position renvoyée (${position.x}, ${position.y}) est en dehors de la carte.`);
+          }
+
+          component.errorMessage.set(null);
+          component.movementMessage.set(`Déplacement vers (${position.x}, ${position.y}) effectué.`);
+          if (!currentPlayerMarker) {
+            currentPlayerMarker = this.add.rectangle(
+              (position.x + 0.5) * mapData.tilewidth,
+              (position.y + 0.5) * mapData.tileheight,
+              mapData.tilewidth,
+              mapData.tileheight,
+              0xffffff
+            ).setDepth(1);
+          } else {
+            currentPlayerMarker.setPosition(
+              (position.x + 0.5) * mapData.tilewidth,
+              (position.y + 0.5) * mapData.tileheight
+            );
+          }
+        }).catch((error: unknown) => {
+          if (!component.destroyed) {
+            const message = error instanceof Error ? error.message : 'Erreur inconnue.';
+            component.errorMessage.set(`Impossible de déplacer le joueur : ${message}`);
+          }
+        });
+      });
     }
 
     this.game = new Phaser.Game(config);
