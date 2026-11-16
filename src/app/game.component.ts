@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import * as Phaser from 'phaser';
+import { MoveResponse } from './models/move-response.model';
 
 interface WorldMetadata {
   worldName: string;
@@ -187,7 +188,7 @@ export class GameComponent implements OnInit, OnDestroy {
       ));
   }
 
-  private async movePlayer(x: number, y: number): Promise<Position> {
+  private async movePlayer(x: number, y: number): Promise<MoveResponse> {
     const response = await fetch('http://localhost:8080/move', {
       method: 'POST',
       headers: {
@@ -200,24 +201,24 @@ export class GameComponent implements OnInit, OnDestroy {
       throw new Error(`L'API de déplacement a répondu avec le statut ${response.status}.`);
     }
 
-    const position: unknown = await response.json();
-    if (!this.isPosition(position)) {
-      throw new Error("La réponse de l'API de déplacement ne contient pas une position valide.");
-    }
+    const moveResponseResult: MoveResponse = await response.json();
+    // if (!this.isPosition(position)) {
+    //   throw new Error("La réponse de l'API de déplacement ne contient pas une position valide.");
+    // }
 
-    return position;
+    return moveResponseResult;
   }
 
-  private isPosition(value: unknown): value is Position {
-    return typeof value === 'object'
-      && value !== null
-      && 'x' in value
-      && typeof value.x === 'number'
-      && Number.isFinite(value.x)
-      && 'y' in value
-      && typeof value.y === 'number'
-      && Number.isFinite(value.y);
-  }
+  // private isPosition(value: unknown): value is Position {
+  //   return typeof value === 'object'
+  //     && value !== null
+  //     && 'x' in value
+  //     && typeof value.x === 'number'
+  //     && Number.isFinite(value.x)
+  //     && 'y' in value
+  //     && typeof value.y === 'number'
+  //     && Number.isFinite(value.y);
+  // }
 
   private isTiledMapData(value: unknown): value is TiledMapData {
     return typeof value === 'object'
@@ -344,6 +345,8 @@ export class GameComponent implements OnInit, OnDestroy {
     function preload(this: Phaser.Scene): void {
       mapData.tilesets.forEach((tileset, index) => {
         this.load.image(`tileset_image_${index}`, tileset.image);
+        this.load.image(`blob0`, 'assets/blob0.png');
+        this.load.image(`blob1`, 'assets/blob1.png');
 
         this.load.spritesheet('monster', 'assets/crab.png', {
           frameWidth: 32,
@@ -375,24 +378,25 @@ export class GameComponent implements OnInit, OnDestroy {
         });
 
       const playerMarkers = this.add.graphics();
-      let currentPlayerMarker: Phaser.GameObjects.Rectangle | undefined;
+      let currentPlayerMarker: Phaser.GameObjects.Image | undefined;
       players.forEach((player) => {
         if (player.isCurrentPlayer) {
-          currentPlayerMarker = this.add.rectangle(
+          currentPlayerMarker = this.add.image(
             (player.position.x + 0.5) * mapData.tilewidth,
             (player.position.y + 0.5) * mapData.tileheight,
-            mapData.tilewidth,
-            mapData.tileheight,
-            0xffffff
-          ).setDepth(1);
+            'blob0'
+          )
+          .setDisplaySize(mapData.tilewidth, mapData.tileheight) // Optionnel : force l'image à adapter sa taille à la tuile
+          .setDepth(1);
+
         } else {
-          playerMarkers.fillStyle(0x000000, 1);
-          playerMarkers.fillRect(
-            player.position.x * mapData.tilewidth,
-            player.position.y * mapData.tileheight,
-            mapData.tilewidth,
-            mapData.tileheight
-          );
+          this.add.image(
+            (player.position.x + 0.5) * mapData.tilewidth,
+            (player.position.y + 0.5) * mapData.tileheight,
+            'blob1'
+          )
+          .setDisplaySize(mapData.tilewidth, mapData.tileheight) // Optionnel : force l'image à adapter sa taille à la tuile
+          .setDepth(1);
         }
       });
 
@@ -414,30 +418,97 @@ export class GameComponent implements OnInit, OnDestroy {
           return;
         }
 
-        void component.movePlayer(x, y).then((position) => {
+        void component.movePlayer(x, y).then((response) => {
           if (component.destroyed) {
             return;
           }
-          if (position.x < 0 || position.y < 0 || position.x >= mapData.width || position.y >= mapData.height) {
-            throw new Error(`La position renvoyée (${position.x}, ${position.y}) est en dehors de la carte.`);
-          }
 
-          component.errorMessage.set(null);
-          component.movementMessage.set(`Déplacement vers (${position.x}, ${position.y}) effectué.`);
-          if (!currentPlayerMarker) {
-            currentPlayerMarker = this.add.rectangle(
-              (position.x + 0.5) * mapData.tilewidth,
-              (position.y + 0.5) * mapData.tileheight,
-              mapData.tilewidth,
-              mapData.tileheight,
-              0xffffff
-            ).setDepth(1);
-          } else {
-            currentPlayerMarker.setPosition(
-              (position.x + 0.5) * mapData.tilewidth,
-              (position.y + 0.5) * mapData.tileheight
-            );
-          }
+          switch (response.type) {
+            case 'MOVE':
+              if (!currentPlayerMarker) {
+                // currentPlayerMarker = this.add.rectangle(
+                //   (response.refreshPosition!.x + 0.5) * mapData.tilewidth,
+                //   (response.refreshPosition!.y + 0.5) * mapData.tileheight,
+                //   mapData.tilewidth,
+                //   mapData.tileheight,
+                //   0xffffff
+                // ).setDepth(1);
+
+                currentPlayerMarker = this.add.image(
+                  (response.refreshPosition!.x + 0.5) * mapData.tilewidth,
+                  (response.refreshPosition!.y + 0.5) * mapData.tileheight,
+                  'blob0'
+                )
+                .setDisplaySize(mapData.tilewidth, mapData.tileheight) // Optionnel : force l'image à adapter sa taille à la tuile
+                .setDepth(1);
+              } else {
+                currentPlayerMarker.setPosition(
+                  (response.refreshPosition!.x + 0.5) * mapData.tilewidth,
+                  (response.refreshPosition!.y + 0.5) * mapData.tileheight
+                );
+              }
+              break;
+            case 'PICK_UP_ITEM':
+              // 1. Déplacer le sprite du joueur visuellement vers la position validée
+              if (response.refreshPosition) {
+                // this.tweenPlayerTo(response.refreshPosition.x, response.refreshPosition.y);
+              }
+              // 2. Si c'est un item, supprimer l'objet graphiquement de la grille
+              if (response.type === 'PICK_UP_ITEM') {
+                console.log(`Objet ramassé : ${response.pickUpDescription?.name}`);
+                // this.removeVisualItem(response.refreshPosition!.x, response.refreshPosition!.y);
+                // this.showFloatingText(response.message || "Objet ramassé !", 0x00ff00);
+              }
+              break;
+
+            case 'WALL':
+              // Le serveur a refusé le mouvement : faire un petit effet de "bump" (secousse)
+              // this.playBumpAnimation();
+              break;
+
+            case 'FIGHT_PVP':
+              // Lancer une animation de combat ou ouvrir l'interface de combat
+              console.log(`Combat ${response.fightType} ! PV restants : ${response.fightDescription?.remainingHp}`);
+              // this.openCombatModal(response.fightDescription);
+              break;
+
+            case 'FIGHT_PVE':
+              // Lancer une animation de combat ou ouvrir l'interface de combat
+              console.log(`Combat ${response.fightType} ! PV restants : ${response.fightDescription?.remainingHp}`);
+              // this.openCombatModal(response.fightDescription);
+              break;
+
+            // case 'TELEPORTER':
+            //   // Afficher une boîte de dialogue avec les choix de destination
+            //   if (response.teleporterResult) {
+            //     this.openTeleportModal(response.teleporterResult.destinations);
+            //   }
+            //   break;
+
+            default:
+              console.warn("Type d'événement inconnu :", response.type);
+        }
+
+          // if (position.x < 0 || position.y < 0 || position.x >= mapData.width || position.y >= mapData.height) {
+          //   throw new Error(`La position renvoyée (${position.x}, ${position.y}) est en dehors de la carte.`);
+          // }
+
+          // component.errorMessage.set(null);
+          // component.movementMessage.set(`Déplacement vers (${position.x}, ${position.y}) effectué.`);
+          // if (!currentPlayerMarker) {
+          //   currentPlayerMarker = this.add.rectangle(
+          //     (position.x + 0.5) * mapData.tilewidth,
+          //     (position.y + 0.5) * mapData.tileheight,
+          //     mapData.tilewidth,
+          //     mapData.tileheight,
+          //     0xffffff
+          //   ).setDepth(1);
+          // } else {
+          //   currentPlayerMarker.setPosition(
+          //     (position.x + 0.5) * mapData.tilewidth,
+          //     (position.y + 0.5) * mapData.tileheight
+          //   );
+          // }
         }).catch((error: unknown) => {
           if (!component.destroyed) {
             const message = error instanceof Error ? error.message : 'Erreur inconnue.';
