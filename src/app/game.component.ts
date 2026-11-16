@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import * as Phaser from 'phaser';
 import { MoveResponse } from './models/move-response.model';
+import { WebSocketGameService } from './websocket-game.service';
 
 interface WorldMetadata {
   worldName: string;
@@ -90,8 +91,20 @@ export class GameComponent implements OnInit, OnDestroy {
   protected readonly movementMessage = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
 
+  constructor(
+    private wsService: WebSocketGameService
+  ) {}
+
   ngOnInit(): void {
     void this.loadWorld();
+
+    this.wsService.connect(1, (worldState) => {
+      // C'est ici que vous mettez à jour Phaser lorsque le WebSocket reçoit des données
+      console.log('État du monde reçu via WebSocket :', worldState);
+      
+      // Exemple : transmettre l'état à votre scène Phaser
+      // this.phaserGameScene.updateWorldEntities(worldState);
+    });
   }
 
   private async loadWorld(): Promise<void> {
@@ -208,17 +221,6 @@ export class GameComponent implements OnInit, OnDestroy {
 
     return moveResponseResult;
   }
-
-  // private isPosition(value: unknown): value is Position {
-  //   return typeof value === 'object'
-  //     && value !== null
-  //     && 'x' in value
-  //     && typeof value.x === 'number'
-  //     && Number.isFinite(value.x)
-  //     && 'y' in value
-  //     && typeof value.y === 'number'
-  //     && Number.isFinite(value.y);
-  // }
 
   private isTiledMapData(value: unknown): value is TiledMapData {
     return typeof value === 'object'
@@ -426,14 +428,6 @@ export class GameComponent implements OnInit, OnDestroy {
           switch (response.type) {
             case 'MOVE':
               if (!currentPlayerMarker) {
-                // currentPlayerMarker = this.add.rectangle(
-                //   (response.refreshPosition!.x + 0.5) * mapData.tilewidth,
-                //   (response.refreshPosition!.y + 0.5) * mapData.tileheight,
-                //   mapData.tilewidth,
-                //   mapData.tileheight,
-                //   0xffffff
-                // ).setDepth(1);
-
                 currentPlayerMarker = this.add.image(
                   (response.refreshPosition!.x + 0.5) * mapData.tilewidth,
                   (response.refreshPosition!.y + 0.5) * mapData.tileheight,
@@ -525,6 +519,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.destroyed = true;
     if (this.game) {
       this.game.destroy(true);
+      this.wsService.disconnect();
     }
   }
 }
