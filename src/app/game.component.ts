@@ -12,6 +12,7 @@ interface WorldMetadata {
 }
 
 interface WorldPlayer {
+  id: number;
   isCurrentPlayer: boolean;
   name: string;
   position: Position;
@@ -23,6 +24,7 @@ interface Position {
 }
 
 interface WorldMonster {
+  id: number;
   currentHp: number;
   name: string;
   position: Position;
@@ -58,14 +60,30 @@ type ResolvedTiledMapData = Omit<TiledMapData, 'tilesets'> & { tilesets: Resolve
   selector: 'app-game',
   template: `
     <div class="game-container">
-      <p role="status">{{ loadingMessage() }}</p>
-      @if (movementMessage(); as message) {
-        <p role="status">{{ message }}</p>
+      <!-- 🌟 Boîte de dialogue de saisie de l'ID du joueur si non connecté -->
+      @if (!isPlayerIdSubmitted()) {
+        <div class="login-dialog">
+          <h2>Connexion au jeu</h2>
+          <p>Veuillez entrer votre ID de joueur pour continuer :</p>
+          <input 
+            type="number" 
+            [value]="tempPlayerId()" 
+            (input)="tempPlayerId.set($any($event.target).valueAsNumber)" 
+            placeholder="ID du joueur (ex: 1)"
+          />
+          <button (click)="submitPlayerId()">Rejoindre le monde</button>
+        </div>
+      } @else {
+        <!-- 🌟 Jeu affiché une fois l'ID validé -->
+        <p role="status">{{ loadingMessage() }}</p>
+        @if (movementMessage(); as message) {
+          <p role="status">{{ message }}</p>
+        }
+        @if (errorMessage(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+        <div #gameContainer class="game-canvas"></div>
       }
-      @if (errorMessage(); as error) {
-        <p role="alert">{{ error }}</p>
-      }
-      <div #gameContainer class="game-canvas"></div>
     </div>
   `,
   styles: [`
@@ -76,7 +94,29 @@ type ResolvedTiledMapData = Omit<TiledMapData, 'tilesets'> & { tilesets: Resolve
       justify-content: center;
       margin-top: 20px;
     }
-
+    .login-dialog {
+      background: #f0f0f0;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .login-dialog input {
+      padding: 8px;
+      font-size: 16px;
+    }
+    .login-dialog button {
+      padding: 8px 16px;
+      font-size: 16px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
     .game-canvas {
       display: flex;
       justify-content: center;
@@ -84,32 +124,55 @@ type ResolvedTiledMapData = Omit<TiledMapData, 'tilesets'> & { tilesets: Resolve
   `]
 })
 export class GameComponent implements OnInit, OnDestroy {
-  @ViewChild('gameContainer', { static: true }) gameContainer!: ElementRef<HTMLDivElement>;
+  @ViewChild('gameContainer', { static: false }) gameContainer!: ElementRef<HTMLDivElement>;
   private game!: Phaser.Game;
   private destroyed = false;
+  private gameScene?: Phaser.Scene & { updateWorldEntities?: (state: any) => void };
+
+  // 🌟 Gestion de l'ID du joueur
+  protected readonly isPlayerIdSubmitted = signal(false);
+  protected readonly tempPlayerId = signal<number>(1);
+  private currentPlayerId: number = 1;
+
   protected readonly loadingMessage = signal('Chargement du monde...');
   protected readonly movementMessage = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
 
-  constructor(
-    private wsService: WebSocketGameService
-  ) {}
+  constructor(private wsService: WebSocketGameService) {}
 
   ngOnInit(): void {
-    void this.loadWorld();
+    // Rien ne se charge automatiquement au ngOnInit, on attend la saisie de l'ID via l'UI
+  }
 
+  // 🌟 Déclencheur lors du clic sur "Rejoindre le monde"
+  protected submitPlayerId(): void {
+    const id = this.tempPlayerId();
+    if (!id || isNaN(id)) {
+      this.errorMessage.set("Veuillez entrer un ID valide.");
+      return;
+    }
+
+    this.currentPlayerId = id;
+    this.isPlayerIdSubmitted.set(true);
+
+    // Lancer le chargement du monde et la connexion WS avec cet ID
+    void this.loadWorld();
+    
+    // Si votre WebSocket a besoin de l'ID (ex: /topic/world/1 ou via header/paramètre)
     this.wsService.connect(1, (worldState) => {
-      // C'est ici que vous mettez à jour Phaser lorsque le WebSocket reçoit des données
       console.log('État du monde reçu via WebSocket :', worldState);
-      
-      // Exemple : transmettre l'état à votre scène Phaser
-      // this.phaserGameScene.updateWorldEntities(worldState);
+      if (this.gameScene && typeof this.gameScene.updateWorldEntities === 'function') {
+        this.gameScene.updateWorldEntities(worldState);
+      }
     });
   }
 
   private async loadWorld(): Promise<void> {
     try {
-      const response = await fetch('http://localhost:8080/world');
+      // Optionnel : Passer l'ID dans les headers HTTP si le backend en a besoin
+      const response = await fetch('http://localhost:8080/world', {
+        headers: { 'X-Player-Id': this.currentPlayerId.toString() }
+      });
       if (!response.ok) {
         throw new Error(`L'API a répondu avec le statut ${response.status}.`);
       }
@@ -138,7 +201,7 @@ export class GameComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.createGame(resolvedMapData, data.players ?? [], data.monsters ?? []);
+      this.createGame(resolvedMapData, this.currentPlayerId, data.players ?? [], data.monsters ?? []);
       this.loadingMessage.set(`Monde ${data.worldName}`);
     } catch (error) {
       if (!this.destroyed) {
@@ -202,10 +265,12 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   private async movePlayer(x: number, y: number): Promise<MoveResponse> {
+    // 🌟 Transmission de l'ID du joueur dans les headers (ou dans le body selon votre API)
     const response = await fetch('http://localhost:8080/move', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'X-Player-Id': this.currentPlayerId.toString() // Transmis à chaque requête de mouvement
       },
       body: JSON.stringify({ x, y })
     });
@@ -215,10 +280,6 @@ export class GameComponent implements OnInit, OnDestroy {
     }
 
     const moveResponseResult: MoveResponse = await response.json();
-    // if (!this.isPosition(position)) {
-    //   throw new Error("La réponse de l'API de déplacement ne contient pas une position valide.");
-    // }
-
     return moveResponseResult;
   }
 
@@ -312,6 +373,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
   private createGame(
     mapData: ResolvedTiledMapData,
+    currentPlayerId: integer,
     players: WorldPlayer[],
     monsters: WorldMonster[]
   ): void {
@@ -359,6 +421,8 @@ export class GameComponent implements OnInit, OnDestroy {
     }
 
     function create(this: Phaser.Scene): void {
+      component.gameScene = this;
+
       const map = this.make.tilemap({ key: 'map' });
       const tilesets = tilesetKeys.map(({ name, imageKey }) => {
         const tileset = map.addTilesetImage(name, imageKey);
@@ -379,39 +443,79 @@ export class GameComponent implements OnInit, OnDestroy {
           layer.setAlpha(layerData.opacity ?? 1);
         });
 
-      const playerMarkers = this.add.graphics();
+      const playerSprites = new Map<number, Phaser.GameObjects.Image>();
+      const monsterSprites = new Map<number, Phaser.GameObjects.Image | Phaser.GameObjects.Sprite>();
       let currentPlayerMarker: Phaser.GameObjects.Image | undefined;
-      players.forEach((player) => {
-        if (player.isCurrentPlayer) {
-          currentPlayerMarker = this.add.image(
-            (player.position.x + 0.5) * mapData.tilewidth,
-            (player.position.y + 0.5) * mapData.tileheight,
-            'blob0'
-          )
-          .setDisplaySize(mapData.tilewidth, mapData.tileheight) // Optionnel : force l'image à adapter sa taille à la tuile
-          .setDepth(1);
 
-        } else {
-          this.add.image(
-            (player.position.x + 0.5) * mapData.tilewidth,
-            (player.position.y + 0.5) * mapData.tileheight,
-            'blob1'
-          )
-          .setDisplaySize(mapData.tilewidth, mapData.tileheight) // Optionnel : force l'image à adapter sa taille à la tuile
-          .setDepth(1);
+      const updateWorldEntities = (state: { players?: any[]; monsters?: any[] }) => {
+        const receivedPlayerIds = new Set<number>();
+
+        if (state.players) {
+          state.players.forEach((player) => {
+            const playerId = player.id ?? (player.isCurrentPlayer ? -1 : Math.random());
+            receivedPlayerIds.add(playerId);
+
+            const targetX = (player.position.x + 0.5) * mapData.tilewidth;
+            const targetY = (player.position.y + 0.5) * mapData.tileheight;
+            const textureKey = player.id == currentPlayerId.toString() ? 'blob0' : 'blob1';
+
+            let sprite = playerSprites.get(playerId);
+
+            if (!sprite) {
+              sprite = this.add.image(targetX, targetY, textureKey)
+                .setDisplaySize(mapData.tilewidth, mapData.tileheight)
+                .setDepth(1);
+              playerSprites.set(playerId, sprite);
+
+              if (player.isCurrentPlayer) {
+                currentPlayerMarker = sprite;
+              }
+            } else {
+              sprite.setPosition(targetX, targetY);
+            }
+          });
         }
-      });
 
-      monsters.forEach((monster) => {
-        
-        const monsterSprite = this.add.sprite(
-          monster.position.x * mapData.tilewidth, 
-          monster.position.y * mapData.tileheight, 
-          'monster', 
-          0
-        );
-        monsterSprite.setOrigin(0, 0);
-      });
+        playerSprites.forEach((sprite, id) => {
+          if (!receivedPlayerIds.has(id)) {
+            sprite.destroy();
+            playerSprites.delete(id);
+          }
+        });
+
+        const receivedMonsterIds = new Set<number>();
+
+        if (state.monsters) {
+          state.monsters.forEach((monster) => {
+            const monsterId = monster.id ?? Math.random();
+            receivedMonsterIds.add(monsterId);
+
+            const targetX = monster.position.x * mapData.tilewidth;
+            const targetY = monster.position.y * mapData.tileheight;
+
+            let mSprite = monsterSprites.get(monsterId);
+
+            if (!mSprite) {
+              const sprite = this.add.sprite(targetX, targetY, 'monster', 0);
+              sprite.setOrigin(0, 0);
+              sprite.setDepth(1);
+              monsterSprites.set(monsterId, sprite);
+            } else {
+              mSprite.setPosition(targetX, targetY);
+            }
+          });
+        }
+
+        monsterSprites.forEach((sprite, id) => {
+          if (!receivedMonsterIds.has(id)) {
+            sprite.destroy();
+            monsterSprites.delete(id);
+          }
+        });
+      };
+
+      (this as any).updateWorldEntities = updateWorldEntities;
+      updateWorldEntities({ players, monsters });
 
       this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
         const x = Math.floor(pointer.worldX / mapData.tilewidth);
@@ -427,82 +531,25 @@ export class GameComponent implements OnInit, OnDestroy {
 
           switch (response.type) {
             case 'MOVE':
-              if (!currentPlayerMarker) {
-                currentPlayerMarker = this.add.image(
-                  (response.refreshPosition!.x + 0.5) * mapData.tilewidth,
-                  (response.refreshPosition!.y + 0.5) * mapData.tileheight,
-                  'blob0'
-                )
-                .setDisplaySize(mapData.tilewidth, mapData.tileheight) // Optionnel : force l'image à adapter sa taille à la tuile
-                .setDepth(1);
-              } else {
+              if (response.refreshPosition && currentPlayerMarker) {
                 currentPlayerMarker.setPosition(
-                  (response.refreshPosition!.x + 0.5) * mapData.tilewidth,
-                  (response.refreshPosition!.y + 0.5) * mapData.tileheight
+                  (response.refreshPosition.x + 0.5) * mapData.tilewidth,
+                  (response.refreshPosition.y + 0.5) * mapData.tileheight
                 );
               }
               break;
             case 'PICK_UP_ITEM':
-              // 1. Déplacer le sprite du joueur visuellement vers la position validée
-              if (response.refreshPosition) {
-                // this.tweenPlayerTo(response.refreshPosition.x, response.refreshPosition.y);
-              }
-              // 2. Si c'est un item, supprimer l'objet graphiquement de la grille
-              if (response.type === 'PICK_UP_ITEM') {
-                console.log(`Objet ramassé : ${response.pickUpDescription?.name}`);
-                // this.removeVisualItem(response.refreshPosition!.x, response.refreshPosition!.y);
-                // this.showFloatingText(response.message || "Objet ramassé !", 0x00ff00);
-              }
+              console.log(`Objet ramassé : ${response.pickUpDescription?.name}`);
               break;
-
             case 'WALL':
-              // Le serveur a refusé le mouvement : faire un petit effet de "bump" (secousse)
-              // this.playBumpAnimation();
               break;
-
             case 'FIGHT_PVP':
-              // Lancer une animation de combat ou ouvrir l'interface de combat
-              console.log(`Combat ${response.fightType} ! PV restants : ${response.fightDescription?.remainingHp}`);
-              // this.openCombatModal(response.fightDescription);
-              break;
-
             case 'FIGHT_PVE':
-              // Lancer une animation de combat ou ouvrir l'interface de combat
-              console.log(`Combat ${response.fightType} ! PV restants : ${response.fightDescription?.remainingHp}`);
-              // this.openCombatModal(response.fightDescription);
+              console.log(`Combat ! PV restants : ${response.fightDescription?.remainingHp}`);
               break;
-
-            // case 'TELEPORTER':
-            //   // Afficher une boîte de dialogue avec les choix de destination
-            //   if (response.teleporterResult) {
-            //     this.openTeleportModal(response.teleporterResult.destinations);
-            //   }
-            //   break;
-
             default:
               console.warn("Type d'événement inconnu :", response.type);
-        }
-
-          // if (position.x < 0 || position.y < 0 || position.x >= mapData.width || position.y >= mapData.height) {
-          //   throw new Error(`La position renvoyée (${position.x}, ${position.y}) est en dehors de la carte.`);
-          // }
-
-          // component.errorMessage.set(null);
-          // component.movementMessage.set(`Déplacement vers (${position.x}, ${position.y}) effectué.`);
-          // if (!currentPlayerMarker) {
-          //   currentPlayerMarker = this.add.rectangle(
-          //     (position.x + 0.5) * mapData.tilewidth,
-          //     (position.y + 0.5) * mapData.tileheight,
-          //     mapData.tilewidth,
-          //     mapData.tileheight,
-          //     0xffffff
-          //   ).setDepth(1);
-          // } else {
-          //   currentPlayerMarker.setPosition(
-          //     (position.x + 0.5) * mapData.tilewidth,
-          //     (position.y + 0.5) * mapData.tileheight
-          //   );
-          // }
+          }
         }).catch((error: unknown) => {
           if (!component.destroyed) {
             const message = error instanceof Error ? error.message : 'Erreur inconnue.';
@@ -517,9 +564,10 @@ export class GameComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.gameScene = undefined;
     if (this.game) {
       this.game.destroy(true);
-      this.wsService.disconnect();
     }
+    this.wsService.disconnect();
   }
 }
