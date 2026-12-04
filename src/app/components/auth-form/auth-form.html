@@ -1,0 +1,33 @@
+<div class="flex align-items-center justify-content-center">
+    <p-card class="w-4" [header]="mode() === 'login' ? 'Connexion' : 'Créer un compte'">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+            <div class="field">
+                <label for="username">Nom d'utilisateur</label>
+                <input formControlName="username" id="username" type="text" pInputText class="w-full">
+                <!-- <small class="invalid-feedback">Le nom d'utilisateur est obligatoire</small> -->
+            </div>
+            <div class="field">
+                <label for="password">Mot de passe</label>
+                <input formControlName="password" id="password" type="password" pInputPassword class="w-full">
+                <!-- <small class="invalid-feedback">Le mot de passe est requis (min 6 carac.)</small> -->
+            </div>
+
+            <div class="flex justify-content-end gap-2">
+                <button 
+                    pButton
+                    type="button"
+                    severity="secondary"
+                    (click)="toggleMode()"
+                >
+                    {{ mode() === 'login' ? 'Créer un compte' : 'Connexion' }}
+                </button>
+                <button 
+                    pButton
+                    type="submit"
+                >
+                    {{ mode() === 'login' ? 'Connexion' : 'Créer un compte' }}
+                </button>
+            </div>
+        </form>
+    </p-card>
+</div>

@@ -1,0 +1,13 @@
+<div class="game-container">
+    <p role="status">{{ loadingMessage() }}</p>
+
+    @if (movementMessage(); as message) {
+        <p role="status">{{ message }}</p>
+    }
+
+    @if (errorMessage(); as error) {
+        <p role="alert">{{ error }}</p>
+    }
+
+    <div #gameContainer class="game-canvas"></div>
+</div>

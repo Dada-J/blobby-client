@@ -1,12 +1,12 @@
 import { Component, signal } from '@angular/core';
+import { Navbar } from './components/navbar/navbar';
 import { RouterOutlet } from '@angular/router';
-import { GameComponent } from './game.component';
 
 @Component({
   standalone: true,
-  imports: [GameComponent],
+  imports: [Navbar, RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
