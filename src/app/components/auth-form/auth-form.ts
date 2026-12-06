@@ -51,12 +51,28 @@ export class AuthForm {
     if (this.mode() === 'login') {
       this.login(username, password);
     } else {
-      //this.register(username, password);
+      this.register(username, password);
     }
   }
 
   login(username: string, password: string): void {
     this.authService.login(username, password).subscribe({
+      next: (token) => {
+        this.authService.setAccessToken(token.accessToken);
+        void this.router.navigate(['/play']);
+      },
+      error: () => {
+        // this.messageService.add({
+        //   severity: 'error',
+        //   summary: 'Erreur',
+        //   detail: 'Connexion impossible, réessayez.'
+        // })
+      }
+    });
+  }
+
+  register(username: string, password: string): void {
+    this.authService.register(username, password).subscribe({
       next: (token) => {
         this.authService.setAccessToken(token.accessToken);
         void this.router.navigate(['/play']);

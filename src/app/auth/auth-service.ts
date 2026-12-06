@@ -48,6 +48,14 @@ export class AuthService {
       }))
   }
 
+  register(username: string, password: string) {
+    return this.httpClient
+      .post<JwtResponse>(`${this.baseUrl}/register`, {username, password}, { withCredentials: true })
+      .pipe(tap((token) => {
+        this.accessTokenSignal.set(token.accessToken);
+      }))
+  }
+
   refreshAccessToken(): Observable<JwtResponse> {
     return this.httpClient
       .post<JwtResponse>(
