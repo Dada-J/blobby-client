@@ -1,13 +1,49 @@
-<div class="game-container">
-    <p role="status">{{ loadingMessage() }}</p>
+<div class="flex align-items-center justify-content-center gap-3">
+    <div class="game-container">
+        <p role="status">{{ loadingMessage() }}</p>
 
-    @if (movementMessage(); as message) {
-        <p role="status">{{ message }}</p>
-    }
+        @if (movementMessage(); as message) {
+            <p role="status">{{ message }}</p>
+        }
 
-    @if (errorMessage(); as error) {
-        <p role="alert">{{ error }}</p>
-    }
+        @if (errorMessage(); as error) {
+            <p role="alert">{{ error }}</p>
+        }
 
-    <div #gameContainer class="game-canvas"></div>
+        <div
+            class="board-shell"
+            [style.--tile-size.px]="tileSize()"
+            [style.--cols]="visibleCols()"
+            [style.--rows]="visibleRows()"
+        >
+            <!-- Coin supérieur gauche vide -->
+            <div class="corner-cell" aria-hidden="true"></div>
+
+            <!-- Ligne du haut : coordonnées X -->
+            <div class="ruler-x" aria-hidden="true">
+            @for (x of xCoords(); track x) {
+                <span class="coord-label">{{ x }}</span>
+            }
+            </div>
+
+            <!-- Colonne de gauche : coordonnées Y -->
+            <div class="ruler-y" aria-hidden="true">
+            @for (y of yCoords(); track y) {
+                <span class="coord-label">{{ y }}</span>
+            }
+            </div>
+
+            <!-- Cadre Phaser -->
+            <div
+                #gameContainer
+                class="phaser-frame"
+                [style.width.px]="stageWidthPx()"
+                [style.height.px]="stageHeightPx()"
+            ></div>
+        </div>
+
+    </div>
+    <div>
+        <app-player-status/>
+    </div>
 </div>

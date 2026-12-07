@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import * as Phaser from 'phaser';
 import { WebSocketGameService } from '../../services/websocket-game.service';
 import { AuthService } from '../../auth/auth-service';
@@ -7,11 +7,13 @@ import { WorldPlayer } from '../../models/world/world-player.model';
 import { WorldMonster } from '../../models/world/world-monster.model';
 import { GameService } from '../../services/game.service';
 import { tap } from 'rxjs';
+import { PlayerStatus } from '../player-status/player-status';
 
 @Component({
   selector: 'app-game-canvas',
   templateUrl: './game-canvas.html',
   styleUrl: './game-canvas.scss',
+    imports: [PlayerStatus]
 })
 export class GameCanvas implements OnInit, OnDestroy {
   @ViewChild('gameContainer', { static: false }) gameContainer!: ElementRef<HTMLDivElement>;
@@ -27,13 +29,57 @@ export class GameCanvas implements OnInit, OnDestroy {
   authService = inject(AuthService);
   gameService = inject(GameService);
 
+  readonly coordOffset = 1;
+  readonly maxViewTiles = 17;
+  readonly tileSize = signal<number>(32);
+  readonly mapCols = signal(20);
+  readonly mapRows = signal(25);
+  readonly viewStartX = signal(0);
+  readonly viewStartY = signal(0);
+  readonly visibleCols = computed(() =>
+    Math.min(this.maxViewTiles, Math.max(0, this.mapCols() - this.viewStartX()))
+  );
+  readonly visibleRows = computed(() =>
+    Math.min(this.maxViewTiles, Math.max(0, this.mapRows() - this.viewStartY()))
+  );
+  readonly xCoords = computed(() =>
+    Array.from({ length: this.visibleCols() }, (_, i) => this.viewStartX() + i + this.coordOffset)
+  );
+  readonly yCoords = computed(() =>
+    Array.from({ length: this.visibleRows() }, (_, i) => this.viewStartY() + i + this.coordOffset)
+  );
+  readonly stageWidthPx = computed(() => this.visibleCols() * this.tileSize());
+  readonly stageHeightPx = computed(() => this.visibleRows() * this.tileSize());
+
   ngOnInit(): void {
     this.loadWorld();
+  }
+
+  syncRulersFromCamera(camScrollX: number, camScrollY: number, camWidthPx: number, camHeightPx: number): void {
+    const startX = Math.max(0, Math.floor(camScrollX / this.tileSize()));
+    const startY = Math.max(0, Math.floor(camScrollY / this.tileSize()));
+
+    const cols = Math.min(
+      this.maxViewTiles,
+      Math.max(1, Math.ceil((camScrollX + camWidthPx) / this.tileSize()) - startX)
+    );
+    const rows = Math.min(
+      this.maxViewTiles,
+      Math.max(1, Math.ceil((camScrollY + camHeightPx) / this.tileSize()) - startY)
+    );
+
+    this.viewStartX.set(startX);
+    this.viewStartY.set(startY);
+    this.mapCols.set(Math.max(this.mapCols(), startX + cols));
+    this.mapRows.set(Math.max(this.mapRows(), startY + rows));
   }
 
   private loadWorld(): void {
     this.gameService.loadPlayerWorld().pipe(
       tap(mapData => {
+        this.tileSize.set(mapData.tilewidth);
+        this.mapCols.set(mapData.width);
+        this.mapRows.set(mapData.height);
         const players = this.gameService.worldMetadata()?.players;
         const monsters = this.gameService.worldMetadata()?.monsters;
         const worldId = this.gameService.worldMetadata()?.worldId;
@@ -72,10 +118,21 @@ export class GameCanvas implements OnInit, OnDestroy {
     }));
     const component = this;
 
+    const TILE_SIZE = mapData.tilewidth;
+    const VIEW_TILES_X = component.maxViewTiles; //mapData.width;
+    const VIEW_TILES_Y = component.maxViewTiles; //mapData.height;
+
+    const mapWidthPx = mapData.width * TILE_SIZE;
+    const mapHeightPx = mapData.height * TILE_SIZE;
+
+    // 1. Taille visible : 11x11 cases maximum
+    const viewWidthPx = Math.min(mapWidthPx, VIEW_TILES_X * TILE_SIZE);
+    const viewHeightPx = Math.min(mapHeightPx, VIEW_TILES_Y * TILE_SIZE);
+
     const config: Phaser.Types.Core.GameConfig = {
       type: Phaser.AUTO,
-      width: mapData.width * mapData.tilewidth,
-      height: mapData.height * mapData.tileheight,
+      width: viewWidthPx,
+      height: viewHeightPx,
       parent: this.gameContainer.nativeElement,
       transparent: true,
       physics: {
@@ -112,6 +169,10 @@ export class GameCanvas implements OnInit, OnDestroy {
         }
         return tileset;
       });
+
+      const cam = this.cameras.main;
+      cam.setSize(viewWidthPx, viewHeightPx);
+      cam.setBounds(0, 0, mapWidthPx, mapHeightPx);
 
       mapData.layers
         .filter((layer) => layer.type === 'tilelayer')
@@ -150,6 +211,14 @@ export class GameCanvas implements OnInit, OnDestroy {
 
               if (player.isCurrentPlayer) {
                 currentPlayerMarker = sprite;
+                cam.startFollow(currentPlayerMarker, true);
+
+                component.syncRulersFromCamera(
+                  this.cameras.main.scrollX, 
+                  this.cameras.main.scrollY, 
+                  VIEW_TILES_X*TILE_SIZE, 
+                  VIEW_TILES_X*TILE_SIZE
+                )
               }
             } else {
               sprite.setPosition(targetX, targetY);
@@ -193,6 +262,15 @@ export class GameCanvas implements OnInit, OnDestroy {
             monsterSprites.delete(id);
           }
         });
+
+        // console.log('updateWorldEntities', this.cameras.main.scrollX, this.cameras.main.scrollY)
+
+        // component.syncRulersFromCamera(
+        //   this.cameras.main.scrollX, 
+        //   this.cameras.main.scrollY, 
+        //   VIEW_TILES_X*TILE_SIZE, 
+        //   VIEW_TILES_X*TILE_SIZE
+        // )
       };
 
       (this as any).updateWorldEntities = updateWorldEntities;
@@ -217,6 +295,14 @@ export class GameCanvas implements OnInit, OnDestroy {
                   (response.refreshPosition.x + 0.5) * mapData.tilewidth,
                   (response.refreshPosition.y + 0.5) * mapData.tileheight
                 );
+
+                cam.startFollow(currentPlayerMarker, true);
+                component.syncRulersFromCamera(
+                  this.cameras.main.scrollX, 
+                  this.cameras.main.scrollY, 
+                  VIEW_TILES_X*TILE_SIZE, 
+                  VIEW_TILES_X*TILE_SIZE
+                )
               }
               break;
             case 'PICK_UP_ITEM':

@@ -1,0 +1,102 @@
+<div class="flex flex-column gap-2 justify-content-center">
+    <p-panel [showHeader]="false" class="w-20rem">
+        <p-divider align="left" type="solid">
+            <code class="uppercase text-xs">{{ userStatus()?.name }}</code>
+        </p-divider>
+        <div class="flex flex-column text-sm">
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">FOR</span>
+                <span class="text-color font-medium">{{ userStatus()?.strength }}</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">DEX</span>
+                <span class="text-color font-medium">{{ userStatus()?.dexterity }}</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">END</span>
+                <span class="text-color font-medium">{{ userStatus()?.endurance }}</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">FOL</span>
+                <span class="text-color font-medium">{{ userStatus()?.madness }}</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">NIV ({{ userStatus()?.level }})</span>
+                <span class="text-color font-medium">{{ userStatus()?.currentLevelExperience }} / {{ userStatus()?.maxCurrentLevelExperience }}</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Pts à distribuer</span>
+                <span class="text-color font-medium">{{ userStatus()?.availableStatPoints }}</span>
+            </div>
+        </div>
+    </p-panel>
+
+    <p-panel [showHeader]="false" class="w-20rem">
+        <p-divider align="left" type="solid">
+            <code class="uppercase text-xs">Statut</code>
+        </p-divider>
+        <div class="flex flex-column text-sm">
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Points de vie</span>
+                <span class="text-color font-medium">{{ userStatus()?.currentEndurance }} / {{ userStatus()?.endurance }}</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Mana</span>
+                <span class="text-color font-medium">{{ userStatus()?.currentMana }} / 30</span>
+            </div>
+        </div>
+    </p-panel>
+
+    <p-panel [showHeader]="false" class="w-20rem">
+        <div class="flex flex-column text-sm">
+            <p-divider align="left" type="solid">
+                <code class="uppercase text-xs">Bonus / Malus</code>
+            </p-divider>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Indice de Mana</span>
+                <span class="text-color font-medium">0.84</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Habilité au combat</span>
+                <span class="text-color font-medium">+ 220 %</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Bonus de dommages</span>
+                <span class="text-color font-medium">+ 195 %</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Encaissements</span>
+                <span class="text-color font-medium">113 Pdv(s)</span>
+            </div>
+            <p-divider align="left" type="solid">
+                <code class="uppercase text-xs">Armes (5.00)</code>
+            </p-divider>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Habilité au combat</span>
+                <span class="text-color font-medium">+ 85 %</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Bonus de dommages</span>
+                <span class="text-color font-medium">+ 300 %</span>
+            </div>
+            <p-divider align="left" type="solid">
+                <code class="uppercase text-xs">Armures</code>
+            </p-divider>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Encaissements</span>
+                <span class="text-color font-medium">0 Pdv(s)</span>
+            </div>
+            <p-divider align="left" type="solid">
+                <code class="uppercase text-xs">Divers</code>
+            </p-divider>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Bonus de Folie</span>
+                <span class="text-color font-medium">+ 45 % (+ ??? %)</span>
+            </div>
+            <div class="flex justify-content-between">
+                <span class="text-muted-color">Bonus d'Expérience</span>
+                <span class="text-color font-medium">+ 150 % (+ ??? %)</span>
+            </div>
+        </div>
+    </p-panel>
+</div>
