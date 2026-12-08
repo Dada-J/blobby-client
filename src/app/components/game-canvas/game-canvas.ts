@@ -262,15 +262,6 @@ export class GameCanvas implements OnInit, OnDestroy {
             monsterSprites.delete(id);
           }
         });
-
-        // console.log('updateWorldEntities', this.cameras.main.scrollX, this.cameras.main.scrollY)
-
-        // component.syncRulersFromCamera(
-        //   this.cameras.main.scrollX, 
-        //   this.cameras.main.scrollY, 
-        //   VIEW_TILES_X*TILE_SIZE, 
-        //   VIEW_TILES_X*TILE_SIZE
-        // )
       };
 
       (this as any).updateWorldEntities = updateWorldEntities;
@@ -312,7 +303,10 @@ export class GameCanvas implements OnInit, OnDestroy {
               break;
             case 'FIGHT_PVP':
             case 'FIGHT_PVE':
-              console.log(`Combat ! PV restants : ${response.fightDescription?.remainingHp}`);
+              console.log(`Combat ! Dommage infligé : ${response.fightDescription?.damageDealt}`);
+              console.log(`Combat ! Dommage reçu : ${response.fightDescription?.damageReceived}`);
+              console.log(`Combat ! PV joueur restants : ${response.fightDescription?.remainingHp}`);
+              console.log(`Combat ! PV monstre restants : ${response.fightDescription?.opponentRemainingHp}`);
               break;
             default:
               console.warn("Type d'événement inconnu :", response.type);
