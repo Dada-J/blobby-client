@@ -8,6 +8,7 @@ import { WorldMonster } from '../../models/world/world-monster.model';
 import { GameService } from '../../services/game.service';
 import { tap } from 'rxjs';
 import { PlayerStatus } from '../player-status/player-status';
+import { PlayerService } from '../../services/player.service';
 
 @Component({
   selector: 'app-game-canvas',
@@ -28,6 +29,7 @@ export class GameCanvas implements OnInit, OnDestroy {
   wsService = inject(WebSocketGameService);
   authService = inject(AuthService);
   gameService = inject(GameService);
+  playerService = inject(PlayerService);
 
   readonly coordOffset = 1;
   readonly maxViewTiles = 17;
@@ -70,8 +72,6 @@ export class GameCanvas implements OnInit, OnDestroy {
 
     this.viewStartX.set(startX);
     this.viewStartY.set(startY);
-    this.mapCols.set(Math.max(this.mapCols(), startX + cols));
-    this.mapRows.set(Math.max(this.mapRows(), startY + rows));
   }
 
   private loadWorld(): void {
@@ -88,7 +88,7 @@ export class GameCanvas implements OnInit, OnDestroy {
 
         if (worldId) {
           this.wsService.connect(worldId, (worldState) => {
-            console.log('État du monde reçu via WebSocket :', worldState);
+            //console.log('État du monde reçu via WebSocket :', worldState);
             if (this.gameScene && typeof this.gameScene.updateWorldEntities === 'function') {
               this.gameScene.updateWorldEntities(worldState);
             }
@@ -279,14 +279,11 @@ export class GameCanvas implements OnInit, OnDestroy {
             return;
           }
 
-          switch (response.type) {
-            case 'MOVE':
-              if (response.refreshPosition && currentPlayerMarker) {
-                currentPlayerMarker.setPosition(
-                  (response.refreshPosition.x + 0.5) * mapData.tilewidth,
-                  (response.refreshPosition.y + 0.5) * mapData.tileheight
-                );
+          //console.log(response)
 
+          switch (response.outcome) {
+            case 'SIMPLE_MOVE':
+              if (currentPlayerMarker) {
                 cam.startFollow(currentPlayerMarker, true);
                 component.syncRulersFromCamera(
                   this.cameras.main.scrollX, 
@@ -295,21 +292,18 @@ export class GameCanvas implements OnInit, OnDestroy {
                   VIEW_TILES_X*TILE_SIZE
                 )
               }
+              
               break;
-            case 'PICK_UP_ITEM':
-              console.log(`Objet ramassé : ${response.pickUpDescription?.name}`);
+            case 'ITEM_PICKED_UP':
+              // console.log(`Objet ramassé : ${response.pickUpDescription?.name}`);
               break;
-            case 'WALL':
+            case 'WALL_MOVE':
               break;
-            case 'FIGHT_PVP':
-            case 'FIGHT_PVE':
-              console.log(`Combat ! Dommage infligé : ${response.fightDescription?.damageDealt}`);
-              console.log(`Combat ! Dommage reçu : ${response.fightDescription?.damageReceived}`);
-              console.log(`Combat ! PV joueur restants : ${response.fightDescription?.remainingHp}`);
-              console.log(`Combat ! PV monstre restants : ${response.fightDescription?.opponentRemainingHp}`);
+            case 'COMBAT':
+              component.playerService.applyCombatResult({...response});
               break;
-            default:
-              console.warn("Type d'événement inconnu :", response.type);
+            case 'PORTAL_DESTINATIONS':
+              break;
           }
         })
       });

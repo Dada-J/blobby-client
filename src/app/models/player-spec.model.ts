@@ -11,3 +11,17 @@ export type PlayerSpec = {
   madness: number,
   availableStatPoints: number,
 }
+
+export interface CombatPlayerUpdate {
+  damageDealt: number;
+  damageReceived: number;
+  currentEndurance: number;
+  experienceGained: number;
+  hasLevelUp: boolean,
+  levelUpCount: number,
+  level: number,
+  currentLevelExperience: number,
+  maxCurrentLevelExperience: number,
+  statPointsGained: number,
+  availableStatPoints: number
+}

@@ -5,7 +5,7 @@ import { map, Observable, switchMap, tap } from 'rxjs';
 import { WorldMetadata } from '../models/world/world-metadata.model';
 import { TiledMapData } from '../models/world/tiled-map-data.model';
 import { TiledTilesetReference } from '../models/world/tiled-tileset-reference.model';
-import { MoveResponse } from '../models/move-response.model';
+import { MoveOutputDto } from '../models/move-response.model';
 
 @Service()
 export class GameService {
@@ -29,8 +29,8 @@ export class GameService {
         return this.http.get<TiledMapData>(fileUrl);
     }
 
-    public move(x: number, y: number): Observable<MoveResponse> {
-        return this.http.post<MoveResponse>(`${environment.apiUrl}move`, {x: x, y: y});
+    public move(x: number, y: number): Observable<MoveOutputDto> {
+        return this.http.post<MoveOutputDto>(`${environment.apiUrl}move`, {x: x, y: y});
     }
 
     private rewriteTilesetUrls(tiledMap: TiledMapData, baseUrl: string): TiledMapData {

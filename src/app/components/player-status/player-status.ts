@@ -1,27 +1,40 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { Panel } from 'primeng/panel';
 import { Divider } from 'primeng/divider';
-import { tap } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { PlayerService } from '../../services/player.service';
-import { PlayerSpec } from '../../models/player-spec.model';
-import { JsonPipe } from '@angular/common';
+import { ProgressBarModule } from 'primeng/progressbar';
 
 @Component({
-  imports: [Panel, Divider],
+  imports: [Panel, Divider, ProgressBarModule],
   selector: 'app-player-status',
   styleUrl: './player-status.scss',
   templateUrl: './player-status.html',
 })
-export class PlayerStatus {
-  playerService = inject(PlayerService);
-  loading = signal(true);
+export class PlayerStatus implements OnInit {
+  protected readonly playerService = inject(PlayerService);
 
-  userStatus = toSignal<PlayerSpec | undefined>(this.playerService.getPlayerSpec()
-    .pipe(
-      tap(() => this.loading.set(false))
-    ), 
-    {initialValue: undefined}
-  );
+  percentExperience = computed(() => {
+    const currentPlayer = this.playerService.player()
+
+    return currentPlayer && (currentPlayer.currentLevelExperience / currentPlayer.maxCurrentLevelExperience * 100);
+  });
+
+  percentEndurance = computed(() => {
+    const currentPlayer = this.playerService.player()
+
+    return currentPlayer && (currentPlayer.currentEndurance / currentPlayer.endurance * 100);
+  });
+
+  percentMana = computed(() => {
+    const currentPlayer = this.playerService.player()
+
+    return currentPlayer && (currentPlayer.currentMana / 30 * 100);
+  });
+
+  ngOnInit(): void {
+    if (!this.playerService.player()) {
+      this.playerService.getPlayerSpec().subscribe();
+    }
+  }
 
 }
