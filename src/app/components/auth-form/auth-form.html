@@ -1,33 +1,42 @@
-<div class="flex align-items-center justify-content-center">
-    <p-card class="w-4" [header]="mode() === 'login' ? 'Connexion' : 'Créer un compte'">
-        <form [formGroup]="form" (ngSubmit)="submit()">
-            <div class="field">
-                <label for="username">Nom d'utilisateur</label>
-                <input formControlName="username" id="username" type="text" pInputText class="w-full">
-                <!-- <small class="invalid-feedback">Le nom d'utilisateur est obligatoire</small> -->
+<div class="flex justify-center">
+    <p-card class="max-w-sm w-full" [header]="mode() === 'login' ? 'Connexion' : 'Créer un compte'">
+        <form id="auth-form" [formGroup]="form" (ngSubmit)="submit()" class="space-y-6 mt-3">
+            <div class="flex flex-col gap-2">
+                <label pLabel for="username">Email</label>
+                <input pInputText formControlName="username" id="username" type="text" />
             </div>
-            <div class="field">
-                <label for="password">Mot de passe</label>
-                <input formControlName="password" id="password" type="password" pInputPassword class="w-full">
-                <!-- <small class="invalid-feedback">Le mot de passe est requis (min 6 carac.)</small> -->
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <label pLabel for="password" class="flex-1">Password</label>
+                </div>
+                <input pInputText formControlName="password" id="password" type="password" />
             </div>
-
-            <div class="flex justify-content-end gap-2">
-                <button 
-                    pButton
-                    type="button"
-                    severity="secondary"
-                    (click)="toggleMode()"
-                >
-                    {{ mode() === 'login' ? 'Créer un compte' : 'Connexion' }}
-                </button>
+        </form>
+        <ng-template #footer>
+            <div class="flex flex-col gap-4">
                 <button 
                     pButton
                     type="submit"
+                    form="auth-form"
                 >
                     {{ mode() === 'login' ? 'Connexion' : 'Créer un compte' }}
                 </button>
+
+                <div class="mt-2 text-center text-surface-500 text-sm">
+                    {{ mode() === 'login' ? 'Pas de compte ?' : 'Déjà un compte ?' }}
+
+                    <button 
+                        pButton
+                        type="button"
+                        (click)="toggleMode()"
+                        variant="link" 
+                        class="p-0"
+                    >
+                        {{ mode() === 'login' ? 'Créer un compte' : 'Se connecter' }}
+                    </button>
+
+                </div>
             </div>
-        </form>
+        </ng-template>
     </p-card>
 </div>

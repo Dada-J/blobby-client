@@ -1,23 +1,2 @@
-@use 'primeflex/primeflex.scss';
-
-@layer reset, primeng;
-
-@layer reset {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  html,
-  body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-  }
-
-  body {
-    font-family: var(--p-font-family, system-ui, -apple-system, sans-serif);
-    line-height: 1.5;
-  }
-}
+@use './tailwind.css';
+@use "primeicons/primeicons.css";

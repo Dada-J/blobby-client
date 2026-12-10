@@ -6,6 +6,7 @@ import { InputText } from 'primeng/inputtext';
 import { InputPassword } from 'primeng/inputpassword';
 import { AuthService } from '../../auth/auth-service';
 import { Router } from '@angular/router';
+import { Label } from 'primeng/label';
 
 @Component({
   imports: [
@@ -13,8 +14,9 @@ import { Router } from '@angular/router';
     ButtonDirective,
     ReactiveFormsModule,
     InputText,
-    InputPassword
-  ],
+    InputPassword,
+    Label
+],
   selector: 'app-auth-form',
   styleUrl: './auth-form.scss',
   templateUrl: './auth-form.html',

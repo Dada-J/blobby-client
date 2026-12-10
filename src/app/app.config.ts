@@ -15,10 +15,7 @@ export const appConfig: ApplicationConfig = {
       theme: {
         preset: Aura,
         options: {
-          cssLayer: {
-            name: 'primeng',
-            order: 'reset, primeng',
-          },
+          darkModeSelector: '.p-dark',
         },
       },
       license: 'eyJpZCI6ImExNTFlYzNjLTA3MzgtNGMwMC1hYmFhLTM2NTNjNDVhZTRkYSIsInByb2R1Y3QiOiJwcmltZXVpIiwidGllciI6ImNvbW11bml0eSIsInR5cGUiOiJkZXYiLCJpYXQiOjE3OTYyNjQ5MTMsImV4cCI6MTgyNzgwMDkxM30.dT_ZhvROjrhben3FLtxlDHeRtOzTQi4MEJsTS9msV0r2FauOuoPxkT_q25RPTN_GKjOUi_FGhbrg00wGWFALAg'

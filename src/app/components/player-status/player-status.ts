@@ -3,9 +3,10 @@ import { Panel } from 'primeng/panel';
 import { Divider } from 'primeng/divider';
 import { PlayerService } from '../../services/player.service';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { StatPointsForm } from '../stat-points-form/stat-points-form';
 
 @Component({
-  imports: [Panel, Divider, ProgressBarModule],
+  imports: [Panel, Divider, ProgressBarModule, StatPointsForm],
   selector: 'app-player-status',
   styleUrl: './player-status.scss',
   templateUrl: './player-status.html',

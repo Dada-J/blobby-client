@@ -84,7 +84,7 @@ export class GameCanvas implements OnInit, OnDestroy {
         const monsters = this.gameService.worldMetadata()?.monsters;
         const worldId = this.gameService.worldMetadata()?.worldId;
         this.createGame(mapData, players, monsters);
-        this.loadingMessage.set(`Monde ${this.gameService.worldMetadata()?.worldName}#${this.gameService.worldMetadata()?.worldId}`);
+        this.loadingMessage.set(`Monde ${this.gameService.worldMetadata()?.worldName}`);
 
         if (worldId) {
           this.wsService.connect(worldId, (worldState) => {
