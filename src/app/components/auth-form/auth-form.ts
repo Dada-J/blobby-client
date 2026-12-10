@@ -3,7 +3,6 @@ import { Card } from 'primeng/card';
 import { ButtonDirective } from 'primeng/button';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
-import { InputPassword } from 'primeng/inputpassword';
 import { AuthService } from '../../auth/auth-service';
 import { Router } from '@angular/router';
 import { Label } from 'primeng/label';
@@ -14,7 +13,6 @@ import { Label } from 'primeng/label';
     ButtonDirective,
     ReactiveFormsModule,
     InputText,
-    InputPassword,
     Label
 ],
   selector: 'app-auth-form',
