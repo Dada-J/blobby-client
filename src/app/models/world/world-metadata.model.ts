@@ -1,5 +1,6 @@
 import { WorldMonster } from "./world-monster.model";
 import { WorldPlayer } from "./world-player.model";
+import { WorldTeleporter } from "./world-teleporter.model";
 
 export interface WorldMetadata {
   worldId: number;
@@ -8,4 +9,5 @@ export interface WorldMetadata {
   worldFileName: string;
   players?: WorldPlayer[];
   monsters?: WorldMonster[];
+  teleporters?: WorldTeleporter[];
 }

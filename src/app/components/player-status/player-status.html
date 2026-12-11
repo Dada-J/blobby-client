@@ -6,19 +6,19 @@
             </p-divider>
             <div class="flex flex-col text-sm">
                 <div class="flex justify-between">
-                    <span class="text-muted-color">FOR</span>
+                    <span class="text-muted-color">Force</span>
                     <span class="text-color font-medium">{{ userStatus.strength }}</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-muted-color">DEX</span>
+                    <span class="text-muted-color">Dextérité</span>
                     <span class="text-color font-medium">{{ userStatus.dexterity }}</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-muted-color">END</span>
+                    <span class="text-muted-color">Endurance</span>
                     <span class="text-color font-medium">{{ userStatus.endurance }}</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-muted-color">FOL</span>
+                    <span class="text-muted-color">Folie</span>
                     <span class="text-color font-medium">{{ userStatus.madness }}</span>
                 </div>
                 <div class="flex justify-between items-center">
@@ -47,7 +47,7 @@
             </p-divider>
             <div class="flex flex-col text-sm">
                 <div class="flex justify-between">
-                    <span class="text-muted-color">NIV ({{ userStatus.level }})</span>
+                    <span class="text-muted-color">Niveau ({{ userStatus.level }})</span>
                     <span class="text-color font-medium">{{ userStatus.currentLevelExperience }} / {{ userStatus.maxCurrentLevelExperience }}</span>
                 </div>
                 <p-progressbar [value]="percentExperience()" [showValue]="false" />
