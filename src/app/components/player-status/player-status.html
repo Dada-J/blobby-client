@@ -21,10 +21,22 @@
                     <span class="text-muted-color">FOL</span>
                     <span class="text-color font-medium">{{ userStatus.madness }}</span>
                 </div>
-                <div class="flex justify-between">
-                    <span class="text-muted-color">Pts à distribuer</span>
-                    <span class="text-color font-medium">{{ userStatus.availableStatPoints }}</span>
-                    <app-stat-points-form />
+                <div class="flex justify-between items-center">
+                    <span class="text-muted-color">Pts disponibles</span>
+
+                    @if (userStatus.availableStatPoints > 0) {
+                        <div class="flex justify-end">
+                            <app-stat-points-form
+                                [availablePoints]="userStatus.availableStatPoints"
+                                [baseStrength]="userStatus.strength"
+                                [baseDexterity]="userStatus.dexterity"
+                                [baseEndurance]="userStatus.endurance"
+                                (allocated)="onStatsAllocated($event)"
+                            />
+                        </div>
+                    } @else {
+                        <span class="text-color font-medium">{{ userStatus.availableStatPoints }}</span>
+                    }
                 </div>
             </div>
         </p-panel>

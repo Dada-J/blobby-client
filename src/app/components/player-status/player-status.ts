@@ -4,6 +4,7 @@ import { Divider } from 'primeng/divider';
 import { PlayerService } from '../../services/player.service';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { StatPointsForm } from '../stat-points-form/stat-points-form';
+import { StatAllocationPayload } from '../../models/player-spec.model';
 
 @Component({
   imports: [Panel, Divider, ProgressBarModule, StatPointsForm],
@@ -32,10 +33,18 @@ export class PlayerStatus implements OnInit {
     return currentPlayer && (currentPlayer.currentMana / 30 * 100);
   });
 
+  onStatsAllocated(payload: StatAllocationPayload): void {
+    // Option A : appel backend (@Transactional) puis mise à jour du signal avec la réponse serveur
+    // Option B : mise à jour locale immédiate du signal playerState
+    //this.playerState.applyStatAllocation(payload);
+    this.playerService.updatePlayerSpec(payload).subscribe();
+
+    console.log(payload);
+  }
+
   ngOnInit(): void {
     if (!this.playerService.player()) {
       this.playerService.getPlayerSpec().subscribe();
     }
   }
-
 }

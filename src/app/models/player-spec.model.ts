@@ -25,3 +25,9 @@ export interface CombatPlayerUpdate {
   statPointsGained: number,
   availableStatPoints: number
 }
+
+export interface StatAllocationPayload {
+  strengthAdded: number;
+  dexterityAdded: number;
+  enduranceAdded: number;
+}

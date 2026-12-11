@@ -1,19 +1,45 @@
 <div class="flex justify-center">
-    <button type="button" pButton (click)="visible = true">Edit Profile</button>
-    <p-dialog [(visible)]="visible" [modal]="true" header="Edit Profile" [style]="{ width: '24rem' }">
-        <div class="flex flex-col gap-4">
-            <div class="flex flex-col gap-1.5">
-                <label pLabel for="name">Name</label>
-                <input pInputText id="name" [(ngModel)]="name" />
+    <button type="button" pButton size="small" (click)="visible = true">Attribuer ({{availablePoints()}})</button>
+    <p-dialog [(visible)]="visible" [modal]="true" header="Attribution des points" [style]="{ width: '24rem' }">
+        <form id="stat-form" (submit)="onSubmit($event)">
+            <div class="flex items-center justify-between mb-3">
+                <span>Points disponibles :</span>
+                <strong>{{ remainingPoints() }} / {{ availablePoints() }}</strong>
             </div>
-            <div class="flex flex-col gap-1.5">
-                <label pLabel for="email">Email</label>
-                <input pInputText id="email" [(ngModel)]="email" />
+
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                    <label pLabel for="name">Force ({{ baseStrength() }})</label>
+                    <input pInputText type="number" id="name" step="1" [formField]="statForm.strength" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label pLabel for="email">Dextérité ({{ baseDexterity() }})</label>
+                    <input pInputText type="number" id="email" step="1" [formField]="statForm.dexterity" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label pLabel for="email">Endurance ({{ baseEndurance() }})</label>
+                    <input pInputText type="number" id="email" step="1" [formField]="statForm.endurance" />
+                </div>
             </div>
-        </div>
+
+            @if ( statForm().errorSummary().length > 0 ) {
+                <div class="flex flex-col gap-1 mt-3">
+                    @for (err of statForm().errorSummary(); track $index) {
+                        <p class="text-sm text-red-500">{{ err.message }}</p>
+                    }
+                </div>
+            }
+        </form>
         <ng-template #footer>
-            <button type="button" pButton severity="secondary" variant="outlined" (click)="visible = false">Cancel</button>
-            <button type="button" pButton (click)="visible = false">Save</button>
+            <button type="button" pButton severity="secondary" variant="outlined" (click)="cancelForm()">Annuler</button>
+            <button 
+                form="stat-form" 
+                type="submit" 
+                pButton
+                [disabled]="statForm().invalid() || allocatedTotal() === 0"
+            >
+                Appliquer
+            </button>
         </ng-template>
     </p-dialog>
 </div>
