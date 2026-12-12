@@ -314,7 +314,11 @@ export class GameCanvas implements OnInit, OnDestroy {
             case 'COMBAT':
               component.playerService.applyCombatResult({...response});
               break;
-            case 'PORTAL_DESTINATIONS':
+            case 'TELEPORTER_DESTINATION':
+              component.wsService.disconnect();
+              component.gameScene = undefined;
+              this.game.destroy(true);
+              component.loadWorld();
               break;
           }
         })

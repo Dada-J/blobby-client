@@ -3,16 +3,16 @@ export type MoveOutcome =
   | 'WALL_MOVE'
   | 'ITEM_PICKED_UP'
   | 'COMBAT'
-  | 'PORTAL_DESTINATIONS';
+  | 'TELEPORTER_DESTINATION';
 
 
-export interface PortalDestinationDto {
-  destinationId: string;
-  label: string;
-  targetMapId: string;
-  targetX: number;
-  targetY: number;
-}
+// export interface PortalDestinationDto {
+//   destinationId: string;
+//   label: string;
+//   targetMapId: string;
+//   targetX: number;
+//   targetY: number;
+// }
 
 interface BaseMoveResult {
   outcome: MoveOutcome;
@@ -48,15 +48,20 @@ export interface CombatTriggeredResult extends BaseMoveResult {
   availableStatPoints: number,
 }
 
-export interface PortalPromptResult extends BaseMoveResult {
-  outcome: 'PORTAL_DESTINATIONS';
-  portalId: string;
-  destinations: PortalDestinationDto[];
+export interface TeleporterDestinationResult extends BaseMoveResult {
+  outcome: 'TELEPORTER_DESTINATION';
 }
+
+// export interface PortalPromptResult extends BaseMoveResult {
+//   outcome: 'PORTAL_DESTINATIONS';
+//   portalId: string;
+//   destinations: PortalDestinationDto[];
+// }
 
 export type MoveOutputDto =
   | SimpleMoveResult
   | WallMoveResult
   | ItemPickedUpResult
   | CombatTriggeredResult
-  | PortalPromptResult;
+  | TeleporterDestinationResult;
+  // | PortalPromptResult;
