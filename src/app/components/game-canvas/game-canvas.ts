@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import * as Phaser from 'phaser';
 import { WebSocketGameService } from '../../services/websocket-game.service';
 import { AuthService } from '../../auth/auth-service';
@@ -54,6 +54,26 @@ export class GameCanvas implements OnInit, OnDestroy {
   readonly stageWidthPx = computed(() => this.visibleCols() * this.tileSize());
   readonly stageHeightPx = computed(() => this.visibleRows() * this.tileSize());
 
+  playerWorldId = computed(() => {
+    const worldData = this.gameService.worldMetadata()
+
+    return worldData && worldData.worldId;
+  });
+
+  constructor() {
+    effect(() => {
+      const playerWorldId = this.playerWorldId();
+
+      if (playerWorldId !== null) {
+        this.wsService.connect(playerWorldId, (worldState) => {
+          if (this.gameScene && typeof this.gameScene.updateWorldEntities === 'function') {
+            this.gameScene.updateWorldEntities(worldState);
+          }
+        });
+      }
+    })
+  }
+
   ngOnInit(): void {
     this.loadWorld();
   }
@@ -83,19 +103,9 @@ export class GameCanvas implements OnInit, OnDestroy {
         this.mapRows.set(mapData.height);
         const players = this.gameService.worldMetadata()?.players;
         const monsters = this.gameService.worldMetadata()?.monsters;
-        const worldId = this.gameService.worldMetadata()?.worldId;
         const teleporter = this.gameService.worldMetadata()?.teleporters;
         this.createGame(mapData, players, monsters, teleporter);
         this.loadingMessage.set(`Monde ${this.gameService.worldMetadata()?.worldName}`);
-
-        if (worldId) {
-          this.wsService.connect(worldId, (worldState) => {
-            //console.log('État du monde reçu via WebSocket :', worldState);
-            if (this.gameScene && typeof this.gameScene.updateWorldEntities === 'function') {
-              this.gameScene.updateWorldEntities(worldState);
-            }
-          });
-        }
       })
     ).subscribe((mapData) => {
     });
@@ -307,7 +317,6 @@ export class GameCanvas implements OnInit, OnDestroy {
               
               break;
             case 'ITEM_PICKED_UP':
-              // console.log(`Objet ramassé : ${response.pickUpDescription?.name}`);
               break;
             case 'WALL_MOVE':
               break;
@@ -315,7 +324,6 @@ export class GameCanvas implements OnInit, OnDestroy {
               component.playerService.applyCombatResult({...response});
               break;
             case 'TELEPORTER_DESTINATION':
-              component.wsService.disconnect();
               component.gameScene = undefined;
               this.game.destroy(true);
               component.loadWorld();

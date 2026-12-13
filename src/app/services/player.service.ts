@@ -24,12 +24,8 @@ export class PlayerService {
     }
 
     applyCombatResult(combat: CombatPlayerUpdate): void {
-        //console.log(combat)
         this.playerSignal.update((current) => {
             if (!current) return current;
-
-
-            console.log(combat)
 
             return {
                 ...current,

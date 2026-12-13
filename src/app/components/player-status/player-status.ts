@@ -38,8 +38,6 @@ export class PlayerStatus implements OnInit {
     // Option B : mise à jour locale immédiate du signal playerState
     //this.playerState.applyStatAllocation(payload);
     this.playerService.updatePlayerSpec(payload).subscribe();
-
-    console.log(payload);
   }
 
   ngOnInit(): void {

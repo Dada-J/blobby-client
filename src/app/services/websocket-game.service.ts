@@ -10,6 +10,8 @@ export class WebSocketGameService {
   authService = inject(AuthService);
 
   public connect(worldId: number, onStateUpdate: (state: any) => void) {
+    this.disconnect();
+
     const socket = new SockJS(environment.wsUrl);
     const token = this.authService.accessToken();
 
@@ -22,8 +24,6 @@ export class WebSocketGameService {
       connectHeaders: headers,
       reconnectDelay: 5000,
       onConnect: () => {
-        console.log('Connecté au WebSocket du jeu !');
-        
         // S'abonner au canal du monde
         this.stompClient.subscribe(`/topic/world/${worldId}`, (message) => {
           const worldState = JSON.parse(message.body);
