@@ -218,7 +218,8 @@ export class GameCanvas implements OnInit, OnDestroy {
 
         if (state.players) {
           state.players.forEach((player) => {
-            const playerId = player.id ?? (player.isCurrentPlayer ? -1 : Math.random());
+            const playerId = player.id;
+            const isCurrentPlayer = playerId === component.authService.claims()?.userId;
             receivedPlayerIds.add(playerId);
 
             const targetX = (player.position.x + 0.5) * mapData.tilewidth;
@@ -233,7 +234,7 @@ export class GameCanvas implements OnInit, OnDestroy {
                 .setDepth(1);
               playerSprites.set(playerId, sprite);
 
-              if (player.isCurrentPlayer) {
+              if (true === isCurrentPlayer) {
                 currentPlayerMarker = sprite;
                 cam.startFollow(currentPlayerMarker, true);
 
