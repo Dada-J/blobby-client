@@ -10,6 +10,7 @@ import { tap } from 'rxjs';
 import { PlayerStatus } from '../player-status/player-status';
 import { PlayerService } from '../../services/player.service';
 import { WorldTeleporter } from '../../models/world/world-teleporter.model';
+import { WorldItem } from '../../models/world/world-item.model';
 
 @Component({
   selector: 'app-game-canvas',
@@ -104,11 +105,11 @@ export class GameCanvas implements OnInit, OnDestroy {
         const players = this.gameService.worldMetadata()?.players;
         const monsters = this.gameService.worldMetadata()?.monsters;
         const teleporter = this.gameService.worldMetadata()?.teleporters;
-        this.createGame(mapData, players, monsters, teleporter);
+        const item = this.gameService.worldMetadata()?.items;
+        this.createGame(mapData, players, monsters, teleporter, item);
         this.loadingMessage.set(`Monde ${this.gameService.worldMetadata()?.worldName}`);
       })
-    ).subscribe((mapData) => {
-    });
+    ).subscribe();
   }
 
   private createGame(
@@ -116,7 +117,12 @@ export class GameCanvas implements OnInit, OnDestroy {
     players?: WorldPlayer[],
     monsters?: WorldMonster[],
     teleporters?: WorldTeleporter[],
+    items?: WorldItem[],
   ): void {
+    if (this.game) {
+      this.game.destroy(true);
+    }
+
     if (mapData.tilesets.length === 0) {
       throw new Error('La carte Tiled ne contient aucun tileset avec une image.');
     }
@@ -163,6 +169,9 @@ export class GameCanvas implements OnInit, OnDestroy {
         this.load.image(`blob0`, 'assets/blob0.png');
         this.load.image(`blob1`, 'assets/blob1.png');
         this.load.image(`teleporter`, 'assets/terminal.gif');
+        this.load.image(`nana.gif`, 'assets/nana.gif');
+        this.load.image(`zit0.gif`, 'assets/zit0.gif');
+        this.load.image(`zit1.gif`, 'assets/zit1.gif');
 
         this.load.spritesheet('monster', 'assets/crab.png', {
           frameWidth: 32,
@@ -201,9 +210,10 @@ export class GameCanvas implements OnInit, OnDestroy {
 
       const playerSprites = new Map<number, Phaser.GameObjects.Image>();
       const monsterSprites = new Map<number, Phaser.GameObjects.Image | Phaser.GameObjects.Sprite>();
+      const itemSprites = new Map<number, Phaser.GameObjects.Image>();
       let currentPlayerMarker: Phaser.GameObjects.Image | undefined;
 
-      const updateWorldEntities = (state: { players?: any[]; monsters?: any[]; teleporters?: any[] }) => {
+      const updateWorldEntities = (state: { players?: any[]; monsters?: any[]; teleporters?: any[]; items?: any[] }) => {
         const receivedPlayerIds = new Set<number>();
 
         if (state.players) {
@@ -248,6 +258,7 @@ export class GameCanvas implements OnInit, OnDestroy {
         });
 
         const receivedMonsterIds = new Set<number>();
+        const receivedItemIds = new Set<number>();
 
         if (state.monsters) {
           state.monsters.forEach((monster) => {
@@ -280,6 +291,33 @@ export class GameCanvas implements OnInit, OnDestroy {
           });
         }
 
+        if (state.items) {
+          state.items.forEach((item) => {
+            const itemId = item.id ?? Math.random();
+            receivedItemIds.add(itemId);
+
+            const targetX = (item.position.x + 0.5) * mapData.tilewidth;
+            const targetY = (item.position.y + 0.5) * mapData.tileheight;
+
+            let iSprite = itemSprites.get(itemId);
+
+            if (!iSprite) {
+              const sprite = this.add.image(targetX, targetY, item.spriteKey)
+                .setDepth(1);
+              itemSprites.set(itemId, sprite);
+            } else {
+              iSprite.setPosition(targetX, targetY);
+            }
+          });
+        }
+
+        itemSprites.forEach((sprite, id) => {
+          if (!receivedItemIds.has(id)) {
+            sprite.destroy();
+            itemSprites.delete(id);
+          }
+        });
+
         monsterSprites.forEach((sprite, id) => {
           if (!receivedMonsterIds.has(id)) {
             sprite.destroy();
@@ -289,7 +327,7 @@ export class GameCanvas implements OnInit, OnDestroy {
       };
 
       (this as any).updateWorldEntities = updateWorldEntities;
-      updateWorldEntities({ players, monsters, teleporters });
+      updateWorldEntities({ players, monsters, teleporters, items });
 
       this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
         const x = Math.floor(pointer.worldX / mapData.tilewidth);
@@ -324,8 +362,6 @@ export class GameCanvas implements OnInit, OnDestroy {
               component.playerService.applyCombatResult({...response});
               break;
             case 'TELEPORTER_DESTINATION':
-              component.gameScene = undefined;
-              this.game.destroy(true);
               component.loadWorld();
               break;
           }
