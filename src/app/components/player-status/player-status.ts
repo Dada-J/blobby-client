@@ -5,9 +5,10 @@ import { PlayerService } from '../../services/player.service';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { StatPointsForm } from '../stat-points-form/stat-points-form';
 import { StatAllocationPayload } from '../../models/player-spec.model';
+import { PlayerWallet } from '../player-wallet/player-wallet';
 
 @Component({
-  imports: [Panel, Divider, ProgressBarModule, StatPointsForm],
+  imports: [Panel, Divider, ProgressBarModule, StatPointsForm, PlayerWallet],
   selector: 'app-player-status',
   styleUrl: './player-status.scss',
   templateUrl: './player-status.html',

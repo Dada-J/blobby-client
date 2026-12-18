@@ -303,8 +303,7 @@ export class GameCanvas implements OnInit, OnDestroy {
             let iSprite = itemSprites.get(itemId);
 
             if (!iSprite) {
-              const sprite = this.add.image(targetX, targetY, item.spriteKey)
-                .setDepth(1);
+              const sprite = this.add.image(targetX, targetY, item.spriteKey).setDepth(1);
               itemSprites.set(itemId, sprite);
             } else {
               iSprite.setPosition(targetX, targetY);
@@ -353,13 +352,16 @@ export class GameCanvas implements OnInit, OnDestroy {
                   VIEW_TILES_X*TILE_SIZE
                 )
               }
+              component.playerService.updateMana({...response});
               
               break;
             case 'ITEM_PICKED_UP':
+              component.playerService.applyItemPickUpResult({...response});
               break;
             case 'WALL_MOVE':
               break;
             case 'COMBAT':
+              console.log(response)
               component.playerService.applyCombatResult({...response});
               break;
             case 'TELEPORTER_DESTINATION':

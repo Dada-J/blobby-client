@@ -2,6 +2,7 @@ import { Position } from "./position.model";
 
 export interface WorldItem {
   id: number;
-  spriteKey: string;
+  name: string;
   position: Position;
+  spriteKey: string;
 }

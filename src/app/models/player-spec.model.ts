@@ -1,18 +1,21 @@
+import { WalletResponse } from "./player-wallet.model";
+
 export type PlayerSpec = {
   name: string,
   level: number,
+  currentMana: number,
+  currentEndurance: number,
+  availableStatPoints: number,
   currentLevelExperience: number,
   maxCurrentLevelExperience: number,
-  currentEndurance: number,
   endurance: number,
-  currentMana: number,
   strength: number,
   dexterity: number,
   madness: number,
-  availableStatPoints: number,
 }
 
 export interface CombatPlayerUpdate {
+  currentMana: number;
   damageDealt: number;
   damageReceived: number;
   currentEndurance: number;
@@ -24,6 +27,11 @@ export interface CombatPlayerUpdate {
   maxCurrentLevelExperience: number,
   statPointsGained: number,
   availableStatPoints: number
+}
+
+export interface PickUpItemPlayerUpdate {
+  currentEndurance: number,
+  updatedWallet: WalletResponse,
 }
 
 export interface StatAllocationPayload {

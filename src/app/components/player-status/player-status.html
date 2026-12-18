@@ -38,6 +38,11 @@
                         <span class="text-color font-medium">{{ userStatus.availableStatPoints }}</span>
                     }
                 </div>
+                <div class="flex justify-between items-center">
+                    <div class="flex justify-end">
+                        <app-player-wallet />
+                    </div>
+                </div>
             </div>
         </p-panel>
 
@@ -67,7 +72,7 @@
             </div>
         </p-panel>
 
-        <p-panel [showHeader]="false" class="w-20rem">
+        <!-- <p-panel [showHeader]="false" class="w-20rem">
             <div class="flex flex-col text-sm">
                 <p-divider align="left" type="solid">
                     <code class="uppercase text-xs">Bonus / Malus</code>
@@ -118,6 +123,6 @@
                     <span class="text-color font-medium">+ 150 % (+ ??? %)</span>
                 </div>
             </div>
-        </p-panel>
+        </p-panel> -->
     </div>
 }
