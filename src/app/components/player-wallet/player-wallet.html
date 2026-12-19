@@ -1,22 +1,63 @@
-<div class="flex flex-col gap-2 justify-center">
-    <p-panel [showHeader]="false" class="w-20rem">
-        @for (group of playerService.wallet(); track group.category) {
-            <p-divider align="left" type="solid">
-                <code class="uppercase text-xs">{{ categoryLabels[group.category] ?? group.category }}</code>
-            </p-divider>
-            @for (item of group.items; track $index) {
-                <div class="flex flex-col text-sm">
-                    <div class="flex justify-between">
-                        <span class="text-muted-color">
-                            {{ item.name }}
-                            @if (item.maxStackable > 0) {
-                                <span class="item-qty font-bold"> (x{{ item.quantity }})</span>
-                            }
-                        </span>
-                        <span class="text-color font-medium">utiliser</span>
-                    </div>
+<p-panel
+  [pt]="{
+    root: 'bg-[#1e222a] border border-slate-700/70 rounded-xl overflow-hidden flex flex-col',
+    header: 'bg-[#262b36] border-b border-slate-600/60 px-4 py-3 text-xs font-semibold tracking-wider text-slate-100',
+    content: 'p-0 flex-1 min-h-0'
+  }"
+>
+  <ng-template #header>
+    <div class="flex items-center gap-2">
+      <i class="pi pi-briefcase text-amber-400 text-xs"></i>
+      <span>INVENTAIRE</span>
+    </div>
+  </ng-template>
+
+  <p-tabs value="WEAPON" class="wallet-tabs flex flex-col h-full">
+    <p-tablist class="bg-[#181b22] border-b border-slate-800 px-2">
+      @for (tab of tabs; track tab.value) {
+        <p-tab [value]="tab.value" class="text-xs py-2.5 px-3 flex items-center gap-1.5">
+          <i class="pi {{ tab.icon }} text-xs"></i>
+          <span>{{ tab.label }}</span>
+          <span class="text-[10px] text-slate-400 tabular-nums">
+            ({{ itemsByCategory()[tab.value].length }})
+          </span>
+        </p-tab>
+      }
+    </p-tablist>
+
+    <p-tabpanels class="p-0 flex-1 min-h-0 bg-transparent">
+      @for (tab of tabs; track tab.value) {
+        <p-tabpanel [value]="tab.value" class="p-0 h-full">
+          <div class="wallet-scroll px-3 py-2.5 space-y-2">
+            @for (item of itemsByCategory()[tab.value]; track item.id) {
+              <div
+                class="flex items-center justify-between gap-2 bg-[#161920] border border-slate-800 hover:border-slate-700 rounded-lg px-3 py-2 transition-colors"
+              >
+                <div class="min-w-0 flex items-center gap-2">
+                  <span class="text-xs font-medium text-slate-200 truncate">
+                    {{ item.name }}
+                  </span>
+                  @if (item.quantity > 1) {
+                    <p-badge [value]="'x' + item.quantity" severity="secondary" />
+                  }
                 </div>
+
+                <button
+                  pButton
+                  size="small"
+                  severity="secondary"
+                  [outlined]="true"
+                  (click)="useItem(item)"
+                >Utiliser</button>
+              </div>
+            } @empty {
+              <div class="text-center py-8 text-xs text-slate-500">
+                Aucun élément dans {{ tab.label }}.
+              </div>
             }
-        }
-    </p-panel>
-</div>
+          </div>
+        </p-tabpanel>
+      }
+    </p-tabpanels>
+  </p-tabs>
+</p-panel>

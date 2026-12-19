@@ -1,26 +1,44 @@
-<header class="navbar-shadow p-3 mb-4">
-    <div class="flex justify-between items-center">
-        <a routerLink="/" class="navbar-logo flex gap-2 item-center">
-            Blobby
-        </a>
-        <div class="flex items-center gap-2">
-            @if (authService.claims()?.sub; as currentUser) {
-                <span class="text-sm text-color-secondary">{{ currentUser }}</span>
-                <button 
-                    pButton 
-                    severity="secondary"
-                    (click)="logout()"
-                >
-                    Déconnexion
-                </button>
-            } @else {
-                <button 
-                    pButton
-                    routerLink="/auth"
-                >
-                    Connexion
-                </button>
-            }
-        </div>
+<header class="h-14 bg-[#181b21] border-b border-slate-800 px-6 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2.5">
+      <i class="pi pi-circle-fill text-rose-400 text-[10px]"></i>
+      <span class="font-bold text-base tracking-tight text-white">Blobby</span>
+      <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">v0.0.1</span>
     </div>
-</header>
+
+    <div class="flex items-center gap-3">
+      @if (authService.claims()?.sub; as currentUser) {
+        <div class="flex items-center gap-2.5 pr-2">
+            <p-avatar label="J" shape="circle" styleClass="bg-slate-700 text-slate-100 text-xs w-8 h-8" />
+            <div class="leading-tight">
+                <div class="text-xs font-semibold text-slate-100 flex items-center gap-1.5">
+                    <span>{{ currentUser }}</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                </div>
+            </div>
+        </div>
+      }
+
+      @if (authService.claims()?.sub; as currentUser) {
+        <button
+            pButton
+            icon="pi pi-sign-out"
+            severity="secondary"
+            [outlined]="true"
+            (click)="logout()"
+        >
+            <i class="pi pi-sign-out" pButtonIcon></i>
+            <span pButtonLabel>Déconnexion</span>
+        </button>
+      } @else {
+        <button
+            pButton
+            icon="pi pi-sign-out"
+            severity="secondary"
+            [outlined]="true"
+            routerLink="/auth"
+        >
+            Connexion
+        </button>
+      }
+    </div>
+  </header>

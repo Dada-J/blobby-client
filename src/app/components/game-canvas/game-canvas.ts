@@ -232,8 +232,6 @@ export class GameCanvas implements OnInit, OnDestroy {
             const targetY = (player.position.y + 0.5) * mapData.tileheight;
             const textureKey = isCurrentPlayer ? player.spriteKeyMe : player.spriteKeyOther;
 
-            console.log(player.spriteKey)
-
             let sprite = playerSprites.get(playerId);
 
             if (!sprite) {

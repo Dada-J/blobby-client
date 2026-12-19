@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { ButtonDirective } from 'primeng/button';
+import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth-service';
+import { Avatar } from 'primeng/avatar';
 
 @Component({
-  imports: [ButtonDirective, RouterLink],
+  imports: [ButtonDirective, RouterLink, Avatar, ButtonIcon, ButtonLabel],
   selector: 'app-navbar',
   styleUrl: './navbar.scss',
   templateUrl: './navbar.html',

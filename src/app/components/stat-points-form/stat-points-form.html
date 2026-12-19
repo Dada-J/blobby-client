@@ -1,5 +1,14 @@
 <div class="flex justify-center">
-    <button type="button" pButton size="small" (click)="visible = true">Attribuer ({{availablePoints()}})</button>
+    <button 
+        type="button" 
+        pButton 
+        size="small" 
+        [outlined]="true"
+        severity="secondary"
+        (click)="visible = true"
+    >
+        Attribuer ({{availablePoints()}})
+    </button>
     <p-dialog [(visible)]="visible" [modal]="true" header="Attribution des points" [style]="{ width: '24rem' }">
         <form id="stat-form" (submit)="onSubmit($event)">
             <div class="flex items-center justify-between mb-3">

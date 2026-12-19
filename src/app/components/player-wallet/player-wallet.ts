@@ -1,11 +1,13 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { PlayerService } from '../../services/player.service';
-import { WalletCategory } from '../../models/player-wallet.model';
+import { WalletCategory, WalletItem, WalletTab } from '../../models/player-wallet.model';
 import { Panel } from 'primeng/panel';
-import { Divider } from 'primeng/divider';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from 'primeng/tabs';
+import { Badge } from 'primeng/badge';
+import { ButtonDirective } from 'primeng/button';
 
 @Component({
-  imports: [Panel, Divider],
+  imports: [Panel, Tabs, TabList, Tab, TabPanels, TabPanel, Badge, ButtonDirective],
   selector: 'app-player-wallet',
   styleUrl: './player-wallet.scss',
   templateUrl: './player-wallet.html',
@@ -13,18 +15,38 @@ import { Divider } from 'primeng/divider';
 export class PlayerWallet implements OnInit {
     protected readonly playerService = inject(PlayerService);
 
-    visible: boolean = false;
+    readonly tabs: WalletTab[] = [
+      { value: 'WEAPON', label: 'Armes', icon: 'pi-bolt' },
+      { value: 'ARMOR', label: 'Armures', icon: 'pi-shield' },
+      { value: 'ITEM', label: 'Objets', icon: 'pi-box' },
+      { value: 'USELESS', label: 'Divers', icon: 'pi-tag' },
+    ];
 
-    readonly categoryLabels: Record<WalletCategory, string> = {
-      WEAPON: 'Armes',
-      ARMOR: 'Armures',
-      ITEM: 'Objets',
-      USELESS: 'Divers',
-    };
+    readonly itemsByCategory = computed<Record<WalletCategory, WalletItem[]>>(() => {
+      const grouped: Record<WalletCategory, WalletItem[]> = {
+        WEAPON: [],
+        ARMOR: [],
+        ITEM: [],
+        USELESS: [],
+      };
+
+      const cats = this.playerService.wallet() ?? [];
+      
+      for (const cat of cats) {
+        grouped[cat.category]?.push(...cat.items);
+      }
+
+      return grouped;
+    });
 
     ngOnInit(): void {
       if (!this.playerService.wallet()) {
         this.playerService.getPlayerWallet().subscribe();
       }
+    }
+
+    useItem(item: WalletItem): void {
+      // Branche ici ton action (équiper / consommer)
+      console.log('Utiliser :', item);
     }
 }

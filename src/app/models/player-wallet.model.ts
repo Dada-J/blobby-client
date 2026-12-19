@@ -16,3 +16,9 @@ export interface GroupedWalletCategory {
   category: WalletCategory;
   items: WalletItem[];
 }
+
+export interface WalletTab {
+  value: WalletCategory;
+  label: string;
+  icon: string;
+}

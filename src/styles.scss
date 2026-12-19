@@ -1,2 +1,10 @@
 @use './tailwind.css';
 @use "primeicons/primeicons.css";
+
+@layer base {
+  html.p-dark,
+  html.p-dark body {
+    background-color: #111318;
+    color: #e5e7eb;
+  }
+}
