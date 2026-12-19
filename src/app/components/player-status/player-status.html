@@ -22,7 +22,7 @@
                     <span class="text-color font-medium">{{ userStatus.madness }}</span>
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="text-muted-color">Pts disponibles</span>
+                    <span class="text-muted-color">Pts de destin</span>
 
                     @if (userStatus.availableStatPoints > 0) {
                         <div class="flex justify-end">
@@ -37,11 +37,6 @@
                     } @else {
                         <span class="text-color font-medium">{{ userStatus.availableStatPoints }}</span>
                     }
-                </div>
-                <div class="flex justify-between items-center">
-                    <div class="flex justify-end">
-                        <app-player-wallet />
-                    </div>
                 </div>
             </div>
         </p-panel>
@@ -71,6 +66,8 @@
 
             </div>
         </p-panel>
+
+        <app-player-wallet />
 
         <!-- <p-panel [showHeader]="false" class="w-20rem">
             <div class="flex flex-col text-sm">

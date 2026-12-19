@@ -12,21 +12,17 @@ export type PlayerSpec = {
   strength: number,
   dexterity: number,
   madness: number,
+  spriteKeyMe: string,
+  spriteKeyOther: string,
 }
 
 export interface CombatPlayerUpdate {
-  currentMana: number;
   damageDealt: number;
   damageReceived: number;
-  currentEndurance: number;
   experienceGained: number;
   hasLevelUp: boolean,
   levelUpCount: number,
-  level: number,
-  currentLevelExperience: number,
-  maxCurrentLevelExperience: number,
   statPointsGained: number,
-  availableStatPoints: number
 }
 
 export interface PickUpItemPlayerUpdate {

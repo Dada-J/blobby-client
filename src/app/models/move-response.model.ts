@@ -1,3 +1,4 @@
+import { PlayerSpec } from "./player-spec.model";
 import { WalletResponse } from "./player-wallet.model";
 
 export type MoveOutcome =
@@ -20,11 +21,12 @@ interface BaseMoveResult {
   outcome: MoveOutcome;
   x: number;
   y: number;
+  playerSpec: PlayerSpec;
+  wallet: WalletResponse;
 }
 
 export interface SimpleMoveResult extends BaseMoveResult {
   outcome: 'SIMPLE_MOVE';
-  currentMana: number;
 }
 
 export interface WallMoveResult extends BaseMoveResult {
@@ -33,26 +35,17 @@ export interface WallMoveResult extends BaseMoveResult {
 
 export interface ItemPickedUpResult extends BaseMoveResult {
   outcome: 'ITEM_PICKED_UP';
-  currentEndurance: number;
-  updatedWallet: WalletResponse;
 }
 
 export interface CombatTriggeredResult extends BaseMoveResult {
   outcome: 'COMBAT';
-  
+
   damageDealt: number;
   damageReceived: number;
   experienceGained: number;
   hasLevelUp: boolean,
   levelUpCount: number,
   statPointsGained: number,
-
-  level: number,
-  currentMana: number;
-  currentEndurance: number;
-  availableStatPoints: number,
-  currentLevelExperience: number,
-  maxCurrentLevelExperience: number,
 }
 
 export interface TeleporterDestinationResult extends BaseMoveResult {

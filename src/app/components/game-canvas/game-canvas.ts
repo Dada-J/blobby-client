@@ -172,6 +172,12 @@ export class GameCanvas implements OnInit, OnDestroy {
         this.load.image(`nana.gif`, 'assets/nana.gif');
         this.load.image(`zit0.gif`, 'assets/zit0.gif');
         this.load.image(`zit1.gif`, 'assets/zit1.gif');
+        this.load.image(`alive-other.gif`, 'assets/alive-other.gif');
+        this.load.image(`dead-other.gif`, 'assets/dead-other.gif');
+        this.load.image(`alive-me-male.gif`, 'assets/alive-me-male.gif');
+        this.load.image(`alive-me-female.gif`, 'assets/alive-me-female.gif');
+        this.load.image(`dead-me-male.gif`, 'assets/dead-me-male.gif');
+        this.load.image(`dead-me-female.gif`, 'assets/dead-me-female.gif');
 
         this.load.spritesheet('monster', 'assets/crab.png', {
           frameWidth: 32,
@@ -224,13 +230,15 @@ export class GameCanvas implements OnInit, OnDestroy {
 
             const targetX = (player.position.x + 0.5) * mapData.tilewidth;
             const targetY = (player.position.y + 0.5) * mapData.tileheight;
-            const textureKey = player.id == component.authService.claims()?.userId ? 'blob0' : 'blob1';
+            const textureKey = isCurrentPlayer ? player.spriteKeyMe : player.spriteKeyOther;
+
+            console.log(player.spriteKey)
 
             let sprite = playerSprites.get(playerId);
 
             if (!sprite) {
               sprite = this.add.image(targetX, targetY, textureKey)
-                .setDisplaySize(mapData.tilewidth, mapData.tileheight)
+                .setDisplaySize(23, 23)
                 .setDepth(1);
               playerSprites.set(playerId, sprite);
 
@@ -247,6 +255,7 @@ export class GameCanvas implements OnInit, OnDestroy {
               }
             } else {
               sprite.setPosition(targetX, targetY);
+              sprite.setTexture(textureKey);
             }
           });
         }
@@ -352,22 +361,22 @@ export class GameCanvas implements OnInit, OnDestroy {
                   VIEW_TILES_X*TILE_SIZE
                 )
               }
-              component.playerService.updateMana({...response});
-              
               break;
             case 'ITEM_PICKED_UP':
-              component.playerService.applyItemPickUpResult({...response});
+              
               break;
             case 'WALL_MOVE':
               break;
             case 'COMBAT':
-              console.log(response)
               component.playerService.applyCombatResult({...response});
               break;
             case 'TELEPORTER_DESTINATION':
               component.loadWorld();
               break;
           }
+
+          component.playerService.applyPlayerSpecResult({...response.playerSpec});
+          component.playerService.applyWalletResult({...response.wallet});
         })
       });
     }

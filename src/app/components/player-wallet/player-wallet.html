@@ -1,25 +1,22 @@
-<div class="flex justify-center">
-    <button type="button" pButton size="small" (click)="visible = true">Inventaire</button>
-    <p-dialog [(visible)]="visible" [modal]="true" header="Inventaire" [style]="{ width: '24rem' }">
-        @if (!playerService.wallet()) {
-            <p class="loading">Chargement de l'inventaire...</p>
-        } @else {
-            @for (group of playerService.wallet(); track group.category) {
-                <div class="category-section">
-                    <h3 class="font-semibold mt-2">{{ categoryLabels[group.category] ?? group.category }}</h3>
-
-                    <ul class="item-list">
-                        @for (item of group.items; track $index) {
-                        <li class="item-row">
-                            <span class="item-name">{{ item.name }}</span>
+<div class="flex flex-col gap-2 justify-center">
+    <p-panel [showHeader]="false" class="w-20rem">
+        @for (group of playerService.wallet(); track group.category) {
+            <p-divider align="left" type="solid">
+                <code class="uppercase text-xs">{{ categoryLabels[group.category] ?? group.category }}</code>
+            </p-divider>
+            @for (item of group.items; track $index) {
+                <div class="flex flex-col text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-muted-color">
+                            {{ item.name }}
                             @if (item.maxStackable > 0) {
                                 <span class="item-qty font-bold"> (x{{ item.quantity }})</span>
                             }
-                        </li>
-                        }
-                    </ul>
+                        </span>
+                        <span class="text-color font-medium">utiliser</span>
+                    </div>
                 </div>
             }
         }
-    </p-dialog>
+    </p-panel>
 </div>

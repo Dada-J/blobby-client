@@ -4,4 +4,5 @@ export interface WorldPlayer {
   id: number;
   name: string;
   position: Position;
+  spriteKey: string;
 }
