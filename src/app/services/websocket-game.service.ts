@@ -1,43 +1,52 @@
-import { inject, Service } from '@angular/core';
-import { Client, StompHeaders } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
+import { Injectable, OnDestroy, inject } from '@angular/core';
+import { Client, IMessage, StompHeaders } from '@stomp/stompjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../auth/auth-service';
 
-@Service()
-export class WebSocketGameService {
-  private stompClient!: Client;
-  authService = inject(AuthService);
+@Injectable({ providedIn: 'root' })
+export class WebSocketGameService implements OnDestroy {
+  private stompClient: Client | null = null;
+  private readonly authService = inject(AuthService);
 
-  public connect(worldId: number, onStateUpdate: (state: any) => void) {
+  public connect(worldId: number, onStateUpdate: (state: unknown) => void): void {
     this.disconnect();
 
-    const socket = new SockJS(environment.wsUrl);
-    const token = this.authService.accessToken();
+    const brokerURL = environment.wsUrl.replace(/\/+$/, '');
 
-    const headers: StompHeaders = {
-      Authorization: `Bearer ${token}`,
-    };
-
-    this.stompClient = new Client({
-      webSocketFactory: () => socket,
-      connectHeaders: headers,
+    const client = new Client({
+      brokerURL,
       reconnectDelay: 5000,
+      beforeConnect: () => {
+        const token = this.authService.accessToken();
+        const headers: StompHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+        client.connectHeaders = headers;
+      },
       onConnect: () => {
-        // S'abonner au canal du monde
-        this.stompClient.subscribe(`/topic/world/${worldId}`, (message) => {
+        client.subscribe(`/topic/world/${worldId}`, (message: IMessage) => {
           const worldState = JSON.parse(message.body);
-          onStateUpdate(worldState); // Transmet les nouvelles positions à Phaser
-        }, {'Authorization': `Bearer ${token}`});
-      }
+          onStateUpdate(worldState);
+        });
+      },
+      onStompError: (frame) => {
+        console.error('STOMP error:', frame.headers['message'], frame.body);
+      },
+      onWebSocketError: (event) => {
+        console.error('WebSocket error:', event);
+      },
     });
 
-    this.stompClient.activate();
+    this.stompClient = client;
+    client.activate();
   }
 
-  public disconnect() {
+  public disconnect(): void {
     if (this.stompClient) {
-      this.stompClient.deactivate();
+      void this.stompClient.deactivate();
+      this.stompClient = null;
     }
+  }
+
+  public ngOnDestroy(): void {
+    this.disconnect();
   }
 }
