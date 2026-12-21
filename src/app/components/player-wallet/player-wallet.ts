@@ -16,7 +16,7 @@ export class PlayerWallet implements OnInit {
     protected readonly playerService = inject(PlayerService);
 
     readonly tabs: WalletTab[] = [
-      { value: 'WEAPON', label: 'Armes', icon: 'pi-bolt' },
+      { value: 'WEAPON', label: 'Armes', icon: 'pi-hammer' },
       { value: 'ARMOR', label: 'Armures', icon: 'pi-shield' },
       { value: 'ITEM', label: 'Objets', icon: 'pi-box' },
       { value: 'USELESS', label: 'Divers', icon: 'pi-tag' },

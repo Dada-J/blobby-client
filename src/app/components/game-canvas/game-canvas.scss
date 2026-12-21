@@ -1,6 +1,9 @@
+#boardSection > div {
+  aspect-ratio: 1;
+}
+
 .board-shell {
   --ruler-size: 28px;
-  display: grid;
   grid-template-columns: var(--ruler-size) calc(var(--cols) * var(--tile-size));
   grid-template-rows: var(--ruler-size) calc(var(--rows) * var(--tile-size));
   align-items: center;
@@ -14,14 +17,12 @@
 }
 
 .ruler-x {
-  display: grid;
   grid-template-columns: repeat(var(--cols), var(--tile-size));
   width: calc(var(--cols) * var(--tile-size));
   height: var(--ruler-size);
 }
 
 .ruler-y {
-  display: grid;
   grid-template-rows: repeat(var(--rows), var(--tile-size));
   width: var(--ruler-size);
   height: calc(var(--rows) * var(--tile-size));

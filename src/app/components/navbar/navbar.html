@@ -1,6 +1,5 @@
 <header class="h-14 bg-[#181b21] border-b border-slate-800 px-6 flex items-center justify-between shrink-0">
     <div class="flex items-center gap-2.5">
-      <i class="pi pi-circle-fill text-rose-400 text-[10px]"></i>
       <span class="font-bold text-base tracking-tight text-white">Blobby</span>
       <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">v0.0.1</span>
     </div>
@@ -27,7 +26,7 @@
             (click)="logout()"
         >
             <i class="pi pi-sign-out" pButtonIcon></i>
-            <span pButtonLabel>Déconnexion</span>
+            <span pButtonLabel class="hidden md:block">Déconnexion</span>
         </button>
       } @else {
         <button

@@ -1,54 +1,47 @@
 <main class="flex-1 w-full max-w-[1100px] mx-auto px-6 py-6 flex flex-col lg:flex-row items-start justify-center gap-4">
-    <!-- Colonne gauche : Titre map + Espace jeu (intouché) + Aide touches -->
-    <section class="flex-1 w-full lg:w-auto flex flex-col gap-4 min-w-0">
-      <!-- Titre de la map -->
-      <div class="bg-[#1e222a] border border-slate-700/70 rounded-xl px-4 py-2.5 flex items-center gap-2.5">
-        <i class="pi pi-map text-emerald-400 text-sm"></i>
-        <h1 class="text-sm font-semibold text-slate-100 m-0">
-            {{ loadingMessage() }}
-        </h1>
-      </div>
+  <!-- Colonne gauche : Espace jeu scrollable -->
+  <section id="boardSection" class="flex-1 w-full lg:w-auto flex flex-col gap-4 min-w-0">
+    <div class="bg-[#181b22] border border-slate-700/70 rounded-xl p-2 md:p-4 shadow-2xl overflow-x-auto">
+      <div class="w-fit min-w-full flex justify-start xl:justify-center">
+        <div
+          class="board-shell block md:grid shrink-0"
+          [style.--tile-size.px]="tileSize()"
+          [style.--cols]="visibleCols()"
+          [style.--rows]="visibleRows()"
+        >
+          <div class="corner-cell hidden md:block" aria-hidden="true"></div>
 
-      <!-- Encadrement discret autour du carré de jeu (contenu interne non modifié) -->
-      <div class="bg-[#181b22] border border-slate-700/70 rounded-xl p-4 shadow-2xl flex items-center justify-center overflow-x-auto">
-        <div class="shrink-0">
-            <div
-                class="board-shell"
-                [style.--tile-size.px]="tileSize()"
-                [style.--cols]="visibleCols()"
-                [style.--rows]="visibleRows()"
-            >
-                <!-- Coin supérieur gauche vide -->
-                <div class="corner-cell" aria-hidden="true"></div>
+          <div class="ruler-x hidden md:grid" aria-hidden="true">
+            @for (x of xCoords(); track x) {
+              <span class="coord-label">{{ x }}</span>
+            }
+          </div>
 
-                <!-- Ligne du haut : coordonnées X -->
-                <div class="ruler-x" aria-hidden="true">
-                @for (x of xCoords(); track x) {
-                    <span class="coord-label">{{ x }}</span>
-                }
-                </div>
+          <div class="ruler-y hidden md:grid" aria-hidden="true">
+            @for (y of yCoords(); track y) {
+              <span class="coord-label">{{ y }}</span>
+            }
+          </div>
 
-                <!-- Colonne de gauche : coordonnées Y -->
-                <div class="ruler-y" aria-hidden="true">
-                @for (y of yCoords(); track y) {
-                    <span class="coord-label">{{ y }}</span>
-                }
-                </div>
-
-                <!-- Cadre Phaser -->
-                <div
-                    #gameContainer
-                    class="phaser-frame"
-                    [style.width.px]="stageWidthPx()"
-                    [style.height.px]="stageHeightPx()"
-                ></div>
-            </div>
+          <div
+            #gameContainer
+            class="phaser-frame shrink-0"
+            [style.width.px]="stageWidthPx()"
+            [style.height.px]="stageHeightPx()"
+          ></div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Colonne droite : Statut, Caractéristiques, Inventaire -->
-    <aside class="w-full lg:w-[430px] shrink-0 flex flex-col gap-4">
-        <app-player-status/>
-    </aside>
-  </main>
+  <!-- Colonne droite : Statut, Caractéristiques, Inventaire -->
+  <aside class="w-full lg:w-[430px] shrink-0 flex flex-col gap-4">
+    <div class="bg-[#1e222a] border border-slate-700/70 rounded-xl px-4 py-2.5 flex items-center gap-2.5">
+      <i class="pi pi-map text-emerald-400 text-sm"></i>
+      <h1 class="text-sm font-semibold text-slate-100 m-0">
+        {{ loadingMessage() }}
+      </h1>
+    </div>
+    <app-player-status/>
+  </aside>
+</main>

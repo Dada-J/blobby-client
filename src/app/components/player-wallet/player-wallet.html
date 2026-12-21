@@ -7,7 +7,7 @@
 >
   <ng-template #header>
     <div class="flex items-center gap-2">
-      <i class="pi pi-briefcase text-amber-400 text-xs"></i>
+      <i class="pi pi-briefcase text-primary text-xs"></i>
       <span>INVENTAIRE</span>
     </div>
   </ng-template>
@@ -17,7 +17,7 @@
       @for (tab of tabs; track tab.value) {
         <p-tab [value]="tab.value" class="text-xs py-2.5 px-3 flex items-center gap-1.5">
           <i class="pi {{ tab.icon }} text-xs"></i>
-          <span>{{ tab.label }}</span>
+          <!-- <span>{{ tab.label }}</span> -->
           <span class="text-[10px] text-slate-400 tabular-nums">
             ({{ itemsByCategory()[tab.value].length }})
           </span>

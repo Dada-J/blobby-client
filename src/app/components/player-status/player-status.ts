@@ -62,8 +62,8 @@ export class PlayerStatus implements OnInit {
     return [
       { key: 'strength', label: 'Force', value: player?.strength ?? 0, icon: 'pi-bolt', color: 'text-orange-400' },
       { key: 'dexterity', label: 'Dextérité', value: player?.dexterity ?? 0, icon: 'pi-compass', color: 'text-emerald-400' },
-      { key: 'endurance', label: 'Endurance', value: player?.endurance ?? 0, icon: 'pi-shield', color: 'text-sky-400' },
-      { key: 'madness', label: 'Folie', value: player?.madness ?? 0, icon: 'pi-eye', color: 'text-purple-400' },
+      { key: 'endurance', label: 'Endurance', value: player?.endurance ?? 0, icon: 'pi-heart', color: 'text-red-500' },
+      { key: 'madness', label: 'Folie', value: player?.madness ?? 0, icon: 'pi-sparkles', color: 'text-purple-400' },
     ];
   }
 }
