@@ -1,4 +1,4 @@
 export const environment = {
-    apiUrl: 'http://192.168.68.74/api/',
-    wsUrl: 'ws://192.168.68.74/ws',
+    apiUrl: 'https://blobby-dungeon.com/api/',
+    wsUrl: 'wss://blobby-dungeon.com/ws',
 };
