@@ -161,10 +161,6 @@ export class GameCanvas implements OnInit, OnDestroy {
         preload: preload,
         create: create
       },
-      scale: {
-        // mode: Phaser.Scale.FIT, // ou Phaser.Scale.FIT
-        autoCenter: Phaser.Scale.CENTER_BOTH,
-      },
     };
 
     function preload(this: Phaser.Scene): void {

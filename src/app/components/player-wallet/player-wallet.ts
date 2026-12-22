@@ -47,6 +47,7 @@ export class PlayerWallet implements OnInit {
 
     useItem(item: WalletItem): void {
       // Branche ici ton action (équiper / consommer)
-      console.log('Utiliser :', item);
+      // console.log('Utiliser :', item);
+      this.playerService.useItemWallet(item.id).subscribe();
     }
 }

@@ -32,6 +32,15 @@ export class PlayerService {
         );
     }
 
+    useItemWallet(playerWallerLineId: Number): Observable<Boolean> {
+        return this.http.put<Boolean>(`${environment.apiUrl}wallet/item/use`, playerWallerLineId).pipe(
+            tap((isSuccess) => {
+                this.getPlayerSpec().subscribe();
+                this.getPlayerWallet().subscribe();
+            })
+        );
+    }
+
     updatePlayerSpec(playload: StatAllocationPayload): Observable<PlayerSpec> {
         return this.http.put<PlayerSpec>(`${environment.apiUrl}player`, playload).pipe(
             tap((state) => this.playerSignal.set(state))
