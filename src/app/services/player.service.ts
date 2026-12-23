@@ -41,6 +41,14 @@ export class PlayerService {
         );
     }
 
+    deleteItemWallet(playerWallerLineId: Number): Observable<Boolean> {
+        return this.http.delete<Boolean>(`${environment.apiUrl}wallet/item/delete/${playerWallerLineId}`).pipe(
+            tap((isSuccess) => {
+                this.getPlayerWallet().subscribe();
+            })
+        );
+    }
+
     updatePlayerSpec(playload: StatAllocationPayload): Observable<PlayerSpec> {
         return this.http.put<PlayerSpec>(`${environment.apiUrl}player`, playload).pipe(
             tap((state) => this.playerSignal.set(state))

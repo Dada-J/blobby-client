@@ -16,10 +16,10 @@ export class PlayerWallet implements OnInit {
     protected readonly playerService = inject(PlayerService);
 
     readonly tabs: WalletTab[] = [
-      { value: 'WEAPON', label: 'Armes', icon: 'pi-hammer' },
-      { value: 'ARMOR', label: 'Armures', icon: 'pi-shield' },
-      { value: 'ITEM', label: 'Objets', icon: 'pi-box' },
-      { value: 'USELESS', label: 'Divers', icon: 'pi-tag' },
+      { value: 'WEAPON', label: 'Armes', actionLabel: 'Équiper', icon: 'pi-hammer' },
+      { value: 'ARMOR', label: 'Armures', actionLabel: 'Équiper', icon: 'pi-shield' },
+      { value: 'ITEM', label: 'Objets', actionLabel: 'Utiliser', icon: 'pi-box' },
+      { value: 'USELESS', label: 'Divers', actionLabel: '', icon: 'pi-tag' },
     ];
 
     readonly itemsByCategory = computed<Record<WalletCategory, WalletItem[]>>(() => {
@@ -49,5 +49,9 @@ export class PlayerWallet implements OnInit {
       // Branche ici ton action (équiper / consommer)
       // console.log('Utiliser :', item);
       this.playerService.useItemWallet(item.id).subscribe();
+    }
+
+    deleteItem(item: WalletItem): void {
+      this.playerService.deleteItemWallet(item.id).subscribe();
     }
 }

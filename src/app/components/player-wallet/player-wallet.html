@@ -12,7 +12,7 @@
     </div>
   </ng-template>
 
-  <p-tabs value="WEAPON" class="wallet-tabs flex flex-col h-full">
+  <p-tabs [value]="tabs[0].value" class="wallet-tabs flex flex-col h-full">
     <p-tablist class="bg-[#181b22] border-b border-slate-800 px-2">
       @for (tab of tabs; track tab.value) {
         <p-tab [value]="tab.value" class="text-xs py-2.5 px-3 flex items-center gap-1.5">
@@ -42,13 +42,24 @@
                   }
                 </div>
 
-                <button
-                  pButton
-                  size="small"
-                  severity="secondary"
-                  [outlined]="true"
-                  (click)="useItem(item)"
-                >Utiliser</button>
+                <div class="flex gap-2">
+                  @if (tab.value !== 'USELESS') {
+                    <button
+                      pButton
+                      size="small"
+                      severity="primary"
+                      [outlined]="true"
+                      (click)="useItem(item)"
+                    >{{ tab.actionLabel }}</button>
+                  }
+                  <button
+                    pButton
+                    size="small"
+                    severity="danger"
+                    [outlined]="true"
+                    (click)="deleteItem(item)"
+                  >Jeter</button>
+                </div>
               </div>
             } @empty {
               <div class="text-center py-8 text-xs text-slate-500">
