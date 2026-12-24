@@ -23,6 +23,7 @@ interface BaseMoveResult {
   y: number;
   playerSpec: PlayerSpec;
   wallet: WalletResponse;
+  notification: string;
 }
 
 export interface SimpleMoveResult extends BaseMoveResult {

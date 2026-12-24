@@ -11,12 +11,13 @@ import { PlayerStatus } from '../player-status/player-status';
 import { PlayerService } from '../../services/player.service';
 import { WorldTeleporter } from '../../models/world/world-teleporter.model';
 import { WorldItem } from '../../models/world/world-item.model';
+import { GameNotification } from '../game-notification/game-notification';
 
 @Component({
   selector: 'app-game-canvas',
   templateUrl: './game-canvas.html',
   styleUrl: './game-canvas.scss',
-    imports: [PlayerStatus]
+    imports: [PlayerStatus, GameNotification]
 })
 export class GameCanvas implements OnInit, OnDestroy {
   @ViewChild('gameContainer', { static: false }) gameContainer!: ElementRef<HTMLDivElement>;
@@ -27,6 +28,7 @@ export class GameCanvas implements OnInit, OnDestroy {
   protected readonly loadingMessage = signal('Chargement du monde...');
   protected readonly movementMessage = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly notification = signal<string>('');
 
   wsService = inject(WebSocketGameService);
   authService = inject(AuthService);
@@ -372,6 +374,9 @@ export class GameCanvas implements OnInit, OnDestroy {
               component.loadWorld();
               break;
           }
+
+          console.log(response.notification)
+          component.notification.set(response.notification)
 
           component.playerService.applyPlayerSpecResult({...response.playerSpec});
           component.playerService.applyWalletResult({...response.wallet});
