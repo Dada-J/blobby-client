@@ -227,7 +227,7 @@ export class GameCanvas implements OnInit, OnDestroy {
         if (state.players) {
           state.players.forEach((player) => {
             const playerId = player.id;
-            const isCurrentPlayer = playerId === component.authService.claims()?.userId;
+            const isCurrentPlayer = playerId === component.authService.claims()?.sub;
             receivedPlayerIds.add(playerId);
 
             const targetX = (player.position.x + 0.5) * mapData.tilewidth;

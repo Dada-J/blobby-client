@@ -1,6 +1,6 @@
 export type JwtClaims = {
   sub?: string;
-  userId?: number;
+  username?: number;
   exp?: number;
   iat?: number;
   iss?: string;
