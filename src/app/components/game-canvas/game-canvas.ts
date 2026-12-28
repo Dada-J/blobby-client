@@ -192,6 +192,15 @@ export class GameCanvas implements OnInit, OnDestroy {
     function create(this: Phaser.Scene): void {
       component.gameScene = this;
 
+      if (!this.anims.exists('monster-idle')) {
+        this.anims.create({
+          key: 'monster-idle',
+          frames: this.anims.generateFrameNumbers('monster', { start: 72, end: 78 }),
+          frameRate: 6,
+          repeat: -1,
+        });
+      }
+
       const map = this.make.tilemap({ key: 'map' });
       const tilesets = tilesetKeys.map(({ name, imageKey }) => {
         const tileset = map.addTilesetImage(name, imageKey);
@@ -281,10 +290,11 @@ export class GameCanvas implements OnInit, OnDestroy {
             let mSprite = monsterSprites.get(monsterId);
 
             if (!mSprite) {
-              const sprite = this.add.sprite(targetX, targetY, 'monster', 0);
+              const sprite = this.add.sprite(targetX, targetY, 'monster');
               sprite.setOrigin(0, 0);
               sprite.setDepth(1);
               monsterSprites.set(monsterId, sprite);
+              sprite.play('monster-idle', true);
             } else {
               mSprite.setPosition(targetX, targetY);
             }
