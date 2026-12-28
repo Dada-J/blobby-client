@@ -16,6 +16,10 @@ export type PlayerSpec = {
   spriteKeyOther: string,
 }
 
+export interface PlayerHpEvent {
+  currentEndurance: number;
+}
+
 export interface CombatPlayerUpdate {
   damageDealt: number;
   damageReceived: number;

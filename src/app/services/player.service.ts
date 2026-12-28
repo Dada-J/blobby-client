@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { Observable, tap } from 'rxjs';
-import { CombatPlayerUpdate, PlayerSpec, StatAllocationPayload } from '../models/player-spec.model';
+import { CombatPlayerUpdate, PlayerHpEvent, PlayerSpec, StatAllocationPayload } from '../models/player-spec.model';
 import { groupAndSortInventory } from '../utils/wallet-grouping.util';
 import { GroupedWalletCategory, WalletResponse } from '../models/player-wallet.model';
 
@@ -77,6 +77,19 @@ export class PlayerService {
             };
         });
         //this.walletSignal.set(update.updatedWallet);
+    }
+
+    applyHpEvent(event: PlayerHpEvent): void {
+        this.playerSignal.update((current) => {
+            if (!current) {
+                return current;
+            }
+
+            return {
+                ...current,
+                currentEndurance: event.currentEndurance,
+            };
+        });
     }
 
     applyWalletResult(wallet: WalletResponse): void {

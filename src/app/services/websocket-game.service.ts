@@ -1,12 +1,16 @@
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { Injectable, NgZone, OnDestroy, Service, inject } from '@angular/core';
 import { Client, IMessage, StompHeaders } from '@stomp/stompjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../auth/auth-service';
+import { PlayerHpEvent } from '../models/player-spec.model';
+import { PlayerService } from './player.service';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class WebSocketGameService implements OnDestroy {
   private stompClient: Client | null = null;
   private readonly authService = inject(AuthService);
+  private readonly zone = inject(NgZone);
+  private readonly playerService = inject(PlayerService);
 
   public connect(worldId: number, onStateUpdate: (state: unknown) => void): void {
     this.disconnect();
@@ -25,6 +29,16 @@ export class WebSocketGameService implements OnDestroy {
         client.subscribe(`/topic/world/${worldId}`, (message: IMessage) => {
           const worldState = JSON.parse(message.body);
           onStateUpdate(worldState);
+        });
+
+        client.subscribe('/user/queue/hp', (message) => {
+          const event = JSON.parse(message.body) as PlayerHpEvent;
+
+          this.zone.run(() => {
+            this.playerService.applyHpEvent(event);
+            // Optionnel : émettre sur un Subject si d'autres couches veulent réagir (ex. flash rouge / toast)
+            //this.hpEventsSubject.next(event);
+          });
         });
       },
       onStompError: (frame) => {

@@ -363,7 +363,6 @@ export class GameCanvas implements OnInit, OnDestroy {
               }
               break;
             case 'ITEM_PICKED_UP':
-              
               break;
             case 'WALL_MOVE':
               break;
@@ -375,7 +374,6 @@ export class GameCanvas implements OnInit, OnDestroy {
               break;
           }
 
-          console.log(response.notification)
           component.notification.set(response.notification)
 
           component.playerService.applyPlayerSpecResult({...response.playerSpec});
